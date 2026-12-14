@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Contratación pública: banco de preguntas</title>
+<meta name="claude:search" content="Cuestionario de práctica de opción múltiple sobre la Ley Orgánica del Sistema Nacional de Contratación Pública de Ecuador. Cada pregunta muestra la respuesta correcta, la explicación y el artículo en la ley vigente y en la versión anterior, con avisos donde cambian. Guarda el avance y permite repasar solo los errores. Parecido a un simulador de examen o a un formulario de Google calificado.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--band:#0b1f4b;--panel:light-dark(#ffffff,#0f1d42);--ink:light-dark(#14182a,#e8ecf6);--mute:light-dark(#566079,#9ba7c4);--line:light-dark(#d9dfeb,#22305a);--acc:#e0115f;--ok:#14866d;--okbg:light-dark(#e3f4ef,#0d3a31);--bad:#c0123f;--badbg:light-dark(#fde7ee,#3d0d1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+.band{background:var(--band);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px) clamp(70px,9vw,110px)}
+.band h1{font-size:clamp(30px,5vw,48px);font-weight:800;max-width:900px}
+.band p{margin:10px 0 0;color:#c4cfea;max-width:68ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:20px}
+.stats div{font-size:14px;color:#c4cfea}.stats b{display:block;font:800 28px "Red Hat Display",sans-serif;color:#fff}
+.stats b.hit{color:#ff6b9d}
+main{max-width:860px;margin:clamp(-90px,-7vw,-56px) auto 40px;padding:0 max(4vw,16px)}
+.card{background:var(--panel);border-radius:14px;box-shadow:0 18px 40px rgba(11,31,75,.18);padding:clamp(18px,3.5vw,34px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:3px 11px;font-weight:600;font-size:13px}
+.prog{height:6px;background:var(--line);border-radius:6px;margin:14px 0 20px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.q{font:700 clamp(20px,2.6vw,25px)/1.25 "Red Hat Display",sans-serif;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:13px 15px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:500 16px/1.4 "Red Hat Text",sans-serif;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:focus-visible,.btn:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:700;font-size:14px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .l{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad .l{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.exp{margin-top:18px;padding:15px 17px;border-radius:10px;background:var(--bg);display:none}
+.exp.on{display:block}
+.exp h2{font-size:18px;margin-bottom:6px}
+.exp .art{font-weight:600;color:var(--acc)}
+.warn{margin-top:8px;font-size:14px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+.btn{min-height:46px;padding:0 20px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:600 16px "Red Hat Text",sans-serif;cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+select{min-height:46px;font:16px "Red Hat Text",sans-serif;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+.end{text-align:center;padding:10px 0}
+.end .big{font:800 64px "Red Hat Display",sans-serif;color:var(--acc);line-height:1}
+.note{font-size:14px;color:var(--mute);margin:18px 2px 0}
+@media (prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Contratación pública: banco de preguntas</h1>
+  <p>Tema 4 del temario ESMIL 2027, perfil Administración General. Cada respuesta trae su explicación y el artículo de la LOSNCP en la ley vigente (reforma 7-X-2025) y en la versión anterior (2024).</p>
+  <div class="stats">
+    <div><b id="sTot">0</b>preguntas</div>
+    <div><b id="sDone">0</b>respondidas</div>
+    <div><b id="sPct" class="hit">0%</b>aciertos</div>
+    <div><b id="sErr">0</b>por repasar</div>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="quiz" aria-live="polite"></section>
+  <p class="note">La bibliografía oficial del Ejército cita la LOSNCP con la reforma del 26-VI-2025 (Ley de Integridad Pública). Esa reforma pasó casi entera a la ley vigente del 7-X-2025, así que estudia con la vigente como base. La versión anterior (marzo 2024) va de referencia, por si alguna pregunta sale de un texto viejo. Las preguntas con aviso de ojo cambian entre una y otra.</p>
+</main>
+
+<script>
+{
+const Q=[
+{t:"Principios",q:"¿Cuál de estos NO es un principio de la contratación pública?",o:["Confidencialidad","Concurrencia","Participación nacional","Trato justo"],a:0,e:"Concurrencia, participación nacional y trato justo están en las dos versiones de la ley. La confidencialidad no está; rige la transparencia.",n:"3",ov:"4",v:"La reforma de 2025 cambió la lista. Versión anterior (2024): legalidad, trato justo, igualdad, calidad, vigencia tecnológica, oportunidad, concurrencia, transparencia, publicidad y participación nacional. Ley vigente: legalidad, trato justo, participación nacional, seguridad jurídica, concurrencia, igualdad, sostenibilidad, simplificación, transparencia, integridad, del resultado y mejor valor por dinero."},
+{t:"Principios",q:"¿Cuál de estos principios aparece en la ley vigente después de la reforma de 2025?",o:["Mejor valor por dinero","Confidencialidad","Discrecionalidad","Reserva"],a:0,e:"La reforma de octubre de 2025 sumó seguridad jurídica, sostenibilidad, simplificación, integridad, del resultado y mejor valor por dinero.",n:"3",ov:"4",v:"Esta pregunta es solo de la ley vigente; en la versión anterior (2024) no existe ese principio."},
+{t:"Definiciones",q:"La adjudicación surte efecto a partir de:",o:["Su notificación","La firma del contrato","La entrega de las garantías","Su publicación en el Plan Anual de Contratación"],a:0,e:"Es el acto administrativo por el que la máxima autoridad (o su delegado, en la ley vigente) otorga derechos y obligaciones al oferente seleccionado, y surte efecto desde su notificación.",n:"30",ov:"6, num. 1"},
+{t:"Procedimientos dinámicos",q:"El catálogo electrónico se forma como producto de:",o:["Los convenios marco","Las subastas inversas","Las ferias inclusivas","Las ínfimas cuantías del año anterior"],a:0,e:"Como producto del convenio marco, el SERCOP crea el catálogo electrónico, desde el cual las entidades compran de forma directa.",n:"43 y 44",ov:"6, num. 3 y 43"},
+{t:"Procedimientos dinámicos",q:"Antes de iniciar otro procedimiento para comprar un bien normalizado, la entidad contratante debe:",o:["Consultar el catálogo electrónico","Pedir tres proformas","Hacer una licitación","Pedir autorización a la Contraloría"],a:0,e:"Solo si el bien o servicio no está catalogado se puede usar otro procedimiento.",n:"46",ov:"46"},
+{t:"Procedimientos dinámicos",q:"La subasta inversa se usa para:",o:["Bienes y servicios normalizados que no están en el catálogo electrónico","Obras de gran cuantía","Consultorías especializadas","Arrendamiento de inmuebles"],a:0,e:"Los proveedores pujan hacia la baja el precio. En la ley vigente es electrónica, por el Portal de Contratación Pública.",n:"47",ov:"47"},
+{t:"Procedimientos dinámicos",q:"En una subasta inversa con una sola oferta técnica calificada, ¿qué pasa?",o:["No hay puja y se hace una sesión única de negociación para mejorar la oferta económica","Se declara desierta","Se adjudica directamente sin negociar","Se convierte en licitación"],a:0,e:"El único objetivo de la sesión de negociación es mejorar la oferta económica.",n:"47",ov:"47"},
+{t:"Procedimientos dinámicos",q:"Según la ley vigente, la ínfima cuantía se puede usar cuando la contratación es igual o inferior a:",o:["10.000 dólares","5.000 dólares","El 0,0000002 del presupuesto del Estado, sin tope fijo","50.000 dólares"],a:0,e:"La ley vigente fija la ínfima cuantía en 10.000 USD para bienes, servicios (incluida consultoría) y obras, siempre que no estén en el catálogo electrónico.",n:"50",ov:"52.1",v:"En la versión anterior (2024) la ínfima cuantía era inferior al coeficiente 0,0000002 del Presupuesto Inicial del Estado, y la consultoría estaba excluida. Si te preguntan por coeficiente, es la versión anterior."},
+{t:"SERCOP y RUP",q:"¿A quién corresponde administrar el Registro Único de Proveedores (RUP)?",o:["Al Servicio Nacional de Contratación Pública","A la Contraloría General del Estado","Al Ministerio de Economía y Finanzas","A cada entidad contratante"],a:0,e:"El RUP es el sistema público de información y habilitación de proveedores y lo administra el SERCOP.",n:"17",ov:"16"},
+{t:"SERCOP y RUP",q:"¿Quién designa al Director General del SERCOP?",o:["El Presidente de la República","La Asamblea Nacional","El Contralor General","El Consejo de Participación Ciudadana"],a:0,e:"Lo designa el Presidente y goza de fuero de Corte Nacional de Justicia, como un ministro de Estado.",n:"9",ov:"10"},
+{t:"SERCOP y RUP",q:"Sobre la inscripción en el RUP para participar en un procedimiento, es correcto que:",o:["Es obligatoria, con excepciones","Nunca es obligatoria","Solo la necesitan las empresas extranjeras","Solo se exige para obras"],a:0,e:"Para contratar hay que estar inscrito y habilitado en el RUP. Las excepciones cambian según la versión: mira el aviso.",n:"19",ov:"18",v:"Versión anterior (2024): los oferentes de menor cuantía podían participar sin RUP, pero debían inscribirse antes de firmar. Ley vigente: las excepciones son solo las que fije el Reglamento."},
+{t:"Planificación",q:"El Plan Anual de Contratación (PAC) se publica:",o:["Hasta el 15 de enero de cada año","Hasta el 31 de diciembre del año anterior","Dentro del primer trimestre","Antes de cada proceso"],a:0,e:"Se publica hasta el 15 de enero de cada año.",n:"22",ov:"22",v:"Versión anterior (2024): en la página web de la entidad, interoperando con el portal. Ley vigente: se elabora y publica en el Portal de Contratación Pública."},
+{t:"Emergencia",q:"Sobre la resolución que declara la emergencia, es correcto que:",o:["No es delegable y se publica de inmediato en el portal","Puede delegarla la máxima autoridad","Se publica al terminar la emergencia","La emite el SERCOP"],a:0,e:"La máxima autoridad emite una resolución motivada antes de contratar. La facultad no es delegable y la resolución se publica de inmediato.",n:"58",ov:"57"},
+{t:"Emergencia",q:"¿Cuánto puede durar como máximo una declaratoria de emergencia?",o:["60 días","30 días","90 días","180 días"],a:0,e:"No más de 60 días; solo en casos excepcionales se amplía según determine el SERCOP. Igual en las dos versiones.",n:"58",ov:"57"},
+{t:"Emergencia",q:"La situación de emergencia debe calificarse como:",o:["Concreta, inmediata, imprevista, probada y objetiva","Grave, urgente y previsible","Inminente, presupuestada y aprobada","Política, económica y social"],a:0,e:"Además se declara la imposibilidad de usar procedimientos comunes.",n:"58",ov:"57"},
+{t:"Inhabilidades",q:"La inhabilidad general alcanza a cónyuges y parientes de ciertos dignatarios hasta:",o:["Cuarto de consanguinidad y segundo de afinidad","Segundo de consanguinidad y primero de afinidad","Tercero de consanguinidad y segundo de afinidad","Cuarto de consanguinidad y cuarto de afinidad"],a:0,e:"Cuarto grado de consanguinidad y segundo de afinidad, en las dos versiones.",n:"75, num. 2",ov:"62, num. 2"},
+{t:"Inhabilidades",q:"¿Quién tiene inhabilidad especial para contratar una obra?",o:["Quien hizo los estudios y diseños y está vinculado al ejecutor de la obra","Cualquier proveedor con más de un contrato","Quien ganó una ínfima cuantía antes","Los consorcios"],a:0,e:"Salvo contratos de fiscalización, supervisión o actualización de esos estudios.",n:"76, num. 2",ov:"63, num. 2"},
+{t:"El contrato",q:"¿Cuál de estos NO es un requisito de validez del contrato?",o:["Que el contratista tenga domicilio en la misma provincia","Competencia del órgano de contratación","Capacidad del adjudicatario","Disponibilidad presupuestaria"],a:0,e:"Los requisitos son competencia del órgano, capacidad del adjudicatario, disponibilidad presupuestaria y formalización del contrato.",n:"79",ov:"68"},
+{t:"El contrato",q:"¿En qué término se debe suscribir el contrato?",o:["15 días término","5 días término","30 días","90 días"],a:0,e:"Son 15 días término en las dos versiones; cambia desde cuándo se cuentan.",n:"80",ov:"69",v:"Versión anterior (2024): los que requieren escritura pública, 15 días desde la notificación de la adjudicación. Ley vigente: los contratos en general, máximo 15 días término desde que causa estado la resolución de adjudicación."},
+{t:"El contrato",q:"Una compra por catálogo electrónico se formaliza con:",o:["La orden de compra y el acta de entrega","Escritura pública","La factura","Un contrato notariado"],a:0,e:"Igual en las dos versiones. En la versión anterior (2024), la menor cuantía se instrumentaba con factura.",n:"80",ov:"69"},
+{t:"El contrato",q:"Si el adjudicatario no firma el contrato por causas imputables a él, la entidad:",o:["Lo declara adjudicatario fallido y dispone su suspensión del RUP","Repite todo el proceso","Le cobra una multa y espera","Adjudica al SERCOP"],a:0,e:"Si hay otras ofertas habilitadas, puede adjudicar a la siguiente de mejor costo.",n:"80",ov:"69"},
+{t:"El contrato",q:"Según la versión anterior (2024), el plazo para que la entidad pague el anticipo no puede exceder:",o:["15 días término","5 días","10 días","30 días"],a:0,e:"Era una cláusula obligatoria del contrato.",n:"82",ov:"71",v:"La ley vigente mantiene la cláusula sobre el plazo de pago del anticipo, pero ya no fija los 15 días en la ley."},
+{t:"El contrato",q:"El contratista puede ceder los derechos y obligaciones del contrato:",o:["Está prohibido de cederlos","Libremente","Con autorización del SERCOP","Solo a otro proveedor del RUP"],a:0,e:"Prohibido en las dos versiones. Lo que sí puede es subcontratar parcialmente.",n:"90",ov:"78"},
+{t:"Garantías",q:"¿Cuál de estas formas de garantía aceptan las dos versiones de la ley?",o:["Póliza de seguros incondicional, irrevocable y de cobro inmediato","Pagaré firmado por el contratista","Letra de cambio","Garantía personal de un tercero"],a:0,e:"Garantía bancaria, póliza de seguros y certificados de depósito están en las dos.",n:"84",ov:"73",v:"Versión anterior (2024): también aceptaba primera hipoteca (hasta el 60 % del avalúo catastral) y depósitos de bonos del Estado. La ley vigente solo deja garantía bancaria, póliza de seguros y certificados de depósito a plazo."},
+{t:"Garantías",q:"La garantía de fiel cumplimiento equivale a:",o:["El 5 % del valor del contrato","El 2 % del contrato","El 10 % del contrato","El valor del anticipo"],a:0,e:"5 % en las dos versiones. Si la oferta es 10 % o más inferior al presupuesto referencial, se aumenta con el 20 % de la diferencia.",n:"85",ov:"74"},
+{t:"Garantías",q:"La garantía de buen uso del anticipo se rinde por:",o:["Igual valor del anticipo","El 5 % del anticipo","La mitad del anticipo","El valor total del contrato"],a:0,e:"Se reduce a medida que se amortiza el anticipo.",n:"86",ov:"75"},
+{t:"Garantías",q:"En un contrato de obra, la garantía de fiel cumplimiento se mantiene hasta:",o:["La recepción definitiva, real o presunta","El pago del anticipo","La recepción provisional","La firma del contrato"],a:0,e:"Igual en las dos versiones.",n:"89",ov:"77"},
+{t:"Recepción",q:"¿Cuántas recepciones hay en un contrato de obra?",o:["Provisional y definitiva","Una sola","Solo parciales","Tres siempre: parcial, provisional y definitiva"],a:0,e:"En bienes y servicios, incluida consultoría, hay una sola recepción.",n:"93",ov:"81"},
+{t:"Contratos complementarios",q:"Los contratos complementarios se celebran:",o:["Con el mismo contratista, sin licitación, manteniendo los precios del contrato original reajustados","Con un nuevo proveedor por licitación","Solo con autorización de la Contraloría","Con cualquier proveedor del catálogo"],a:0,e:"Por causas imprevistas o técnicas debidamente motivadas.",n:"99",ov:"85"},
+{t:"Contratos complementarios",q:"La suma de contratos complementarios, en general, no puede exceder:",o:["El 8 % del contrato principal","El 5 % del contrato principal","El 25 % del contrato principal","El 50 % del contrato principal"],a:0,e:"8 % en general. En obras, la suma con órdenes de trabajo y diferencias de cantidades no pasa del 15 %, y en consultoría el tope es 15 %. Igual en las dos versiones.",n:"101",ov:"87"},
+{t:"Terminación",q:"¿Cuál NO es una causa de terminación del contrato?",o:["Cambio de la máxima autoridad de la entidad","Cumplimiento de las obligaciones","Mutuo acuerdo","Muerte del contratista"],a:0,e:"Termina por cumplimiento, mutuo acuerdo, sentencia o laudo, terminación unilateral, o muerte o disolución del contratista.",n:"106",ov:"92"},
+{t:"Terminación",q:"La entidad puede terminar unilateralmente si el valor de las multas supera:",o:["El monto de la garantía de fiel cumplimiento","El 5 % del contrato","El valor del anticipo","El 10 % del contrato"],a:0,e:"Igual en las dos versiones.",n:"108, num. 3",ov:"94, num. 3"},
+{t:"Terminación",q:"Por suspensión de los trabajos por decisión del contratista, sin fuerza mayor, se puede terminar unilateralmente si dura más de:",o:["60 días","15 días","30 días","90 días"],a:0,e:"Igual en las dos versiones.",n:"108, num. 4",ov:"94, num. 4"},
+{t:"Terminación",q:"Antes de terminar unilateralmente, la entidad notifica al contratista con una anticipación de:",o:["10 días término","5 días término","15 días calendario","30 días"],a:0,e:"Con los informes técnico y económico. Si no remedia el incumplimiento, la máxima autoridad emite la resolución.",n:"109",ov:"95"},
+{t:"Sanciones",q:"¿Por cuánto tiempo se suspende en el RUP a un contratista incumplido y a un adjudicatario fallido?",o:["5 y 3 años","2 y 1 años","3 y 5 años","10 y 5 años"],a:0,e:"Igual en las dos versiones.",n:"20 y 111",ov:"19 y 98"},
+{t:"Sanciones",q:"Los miembros de un consorcio contratista responden por el contrato de forma:",o:["Solidaria e indivisible","Proporcional a su participación","Solo el representante legal","Subsidiaria"],a:0,e:"Responden por las obligaciones de la oferta y del contrato. En la ley vigente, para contratar con un consorcio se exige la escritura pública del consorcio con un procurador común.",n:"25",ov:"99"},
+{t:"Sanciones",q:"Cuando el SERCOP exige a un proveedor actualizar su información en el RUP, ¿qué término tiene?",o:["10 días término","5 días","30 días","El mismo día"],a:0,e:"10 días término. No actualizar la información es causal de suspensión en el RUP hasta que se actualice.",n:"19 y 20",ov:"106"}
+];
+Q.forEach(x=>{const c=x.o[x.a];shuffle(x.o);x.a=x.o.indexOf(c)});
+const K="losncp-quiz-v2";
+let st={}; try{st=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
+st.res=st.res||{};
+let order=[],i=0,picked=null,mode="all",topic="Todos";
+const el=document.getElementById("quiz");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+const topics=["Todos",...new Set(Q.map(x=>x.t))];
+function stats(){
+  const ids=Object.keys(st.res),ok=ids.filter(k=>st.res[k]).length;
+  document.getElementById("sTot").textContent=Q.length;
+  document.getElementById("sDone").textContent=ids.length;
+  document.getElementById("sPct").textContent=ids.length?Math.round(ok/ids.length*100)+"%":"0%";
+  document.getElementById("sErr").textContent=ids.length-ok;
+}
+function shuffle(a){for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
+function start(m){
+  mode=m;let pool=Q.map((_,n)=>n).filter(n=>topic==="Todos"||Q[n].t===topic);
+  if(m==="err")pool=pool.filter(n=>st.res[n]===false);
+  order=shuffle(pool);i=0;picked=null;
+  if(!order.length){home(m==="err"?"No tienes errores pendientes en esta selección.":"No hay preguntas en esta selección.");return}
+  show();
+}
+function home(msg){
+  const done=Object.keys(st.res).length;
+  el.innerHTML=`<div class="top"><span class="tag">Inicio</span><span>${done} de ${Q.length} respondidas</span></div>
+  <div class="prog"><i style="width:${done/Q.length*100}%"></i></div>
+  <h2 class="q">¿Qué quieres practicar?</h2>
+  ${msg?`<p>${esc(msg)}</p>`:""}
+  <label for="tp" style="display:block;font-weight:600;margin-bottom:6px">Subtema</label>
+  <select id="tp">${topics.map(x=>`<option${x===topic?" selected":""}>${esc(x)}</option>`).join("")}</select>
+  <div class="row"><button class="btn" id="bAll">Empezar</button><button class="btn sec" id="bErr">Repasar mis errores</button><button class="btn sec" id="bReset">Borrar avance</button></div>`;
+  document.getElementById("tp").onchange=e=>topic=e.target.value;
+  document.getElementById("bAll").onclick=()=>start("all");
+  document.getElementById("bErr").onclick=()=>start("err");
+  document.getElementById("bReset").onclick=()=>{st.res={};save();stats();home("Avance borrado.")};
+}
+function show(){
+  const n=order[i],x=Q[n];
+  el.innerHTML=`<div class="top"><span class="tag">${esc(x.t)}</span><span>Pregunta ${i+1} de ${order.length}${mode==="err"?" · repaso":""}</span></div>
+  <div class="prog"><i style="width:${i/order.length*100}%"></i></div>
+  <h2 class="q">${esc(x.q)}</h2>
+  <div class="opts">${x.o.map((o,k)=>`<button class="opt" data-k="${k}"><span class="l">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`).join("")}</div>
+  <div class="exp" id="exp"><h2 id="res"></h2><p style="margin:0">${esc(x.e)}</p><p class="art" style="margin:8px 0 0">Ley vigente (reforma 7-X-2025): Art. ${esc(x.n)}. Versión anterior (2024): Art. ${esc(x.ov)}.</p>${x.v?`<p class="warn">Ojo, cambia entre versiones: ${esc(x.v)}</p>`:""}</div>
+  <div class="row"><button class="btn" id="next" hidden>${i+1<order.length?"Siguiente":"Ver resultado"}</button><button class="btn sec" id="out">Salir</button></div>`;
+  el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  document.getElementById("next").onclick=()=>{i++;i<order.length?show():end()};
+  document.getElementById("out").onclick=()=>home();
+  el.querySelector(".opt").focus();
+}
+let run={ok:0,n:0};
+function answer(k){
+  const n=order[i],x=Q[n],good=k===x.a;
+  if(i===0)run={ok:0,n:0};
+  run.n++;if(good)run.ok++;
+  st.res[n]=good;save();stats();
+  el.querySelectorAll(".opt").forEach(b=>{const j=+b.dataset.k;b.disabled=true;if(j===x.a)b.classList.add("ok");else if(j===k)b.classList.add("bad")});
+  document.getElementById("res").textContent=good?"Correcto":"Incorrecto";
+  document.getElementById("exp").classList.add("on");
+  const nx=document.getElementById("next");nx.hidden=false;nx.focus();
+}
+function end(){
+  const p=run.n?Math.round(run.ok/run.n*100):0;
+  el.innerHTML=`<div class="end"><div class="big">${p}%</div><h2 class="q" style="margin-top:12px">${run.ok} de ${run.n} correctas</h2>
+  <p>${p>=80?"Muy bien. Repasa los errores y pasa al siguiente subtema.":"Repasa los errores: cada pregunta trae el artículo para que lo leas en la ley."}</p>
+  <div class="row" style="justify-content:center"><button class="btn" id="again">Repasar mis errores</button><button class="btn sec" id="back">Inicio</button></div></div>`;
+  document.getElementById("again").onclick=()=>start("err");
+  document.getElementById("back").onclick=()=>home();
+}
+stats();home();
+}
+</script>
+</body>
+</html>

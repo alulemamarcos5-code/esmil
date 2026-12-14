@@ -1,0 +1,24 @@
+// Cambia VERSION cada vez que subas archivos nuevos para que la app se actualice.
+const VERSION = 'esmil-v1';
+const FILES = ['./', 'index.html', 'entreno.html', 'aptitudes.html', 'banco.html', 'guia.html', 'plan.pdf', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+// Primero lo guardado (funciona sin internet); si hay señal, actualiza la copia en segundo plano.
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(caches.open(VERSION).then(async c => {
+    const hit = await c.match(e.request, { ignoreSearch: true });
+    const net = fetch(e.request).then(r => {
+      if (r && (r.ok || r.type === 'opaque')) c.put(e.request, r.clone());
+      return r;
+    }).catch(() => hit);
+    return hit || net;
+  }));
+});

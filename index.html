@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>ESMIL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1f4b">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ESMIL">
+<style>
+html,body{margin:0;height:100%;background:#0b1f4b;font-family:system-ui,sans-serif}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#f{flex:1;width:100%;border:0;background:#eef1f7}
+nav{display:flex;background:#0b1f4b;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;min-height:58px;border:0;background:transparent;color:#9ba7c4;font:600 13px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:#fff}nav button.on svg{stroke:#e0115f}
+nav button:focus-visible{outline:3px solid #e0115f;outline-offset:-3px}
+</style>
+</head>
+<body>
+<iframe id="f" title="Contenido"></iframe>
+<nav>
+  <button data-p="entreno.html"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Entreno</button>
+  <button data-p="aptitudes.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Aptitudes</button>
+  <button data-p="banco.html"><svg viewBox="0 0 24 24"><path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/><path d="M8 9h6M8 13h6"/></svg>Académico</button>
+  <button data-p="guia.html"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Guía</button>
+</nav>
+<script>
+{
+const f=document.getElementById('f'),bs=[...document.querySelectorAll('nav button')];
+let last='entreno.html';try{last=localStorage.getItem('esmil-tab')||last}catch(e){}
+function go(p){f.src=p;bs.forEach(b=>b.classList.toggle('on',b.dataset.p===p));try{localStorage.setItem('esmil-tab',p)}catch(e){}}
+bs.forEach(b=>b.onclick=()=>go(b.dataset.p));
+go(last);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

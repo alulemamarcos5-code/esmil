@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guía ESMIL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--band:#0b1f4b;--panel:light-dark(#ffffff,#0f1d42);--ink:light-dark(#14182a,#e8ecf6);--mute:light-dark(#566079,#9ba7c4);--line:light-dark(#d9dfeb,#22305a);--acc:#e0115f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+.band{background:var(--band);color:#fff;padding:20px max(4vw,16px) 56px}
+.band h1{font-size:clamp(28px,7vw,40px);font-weight:800}
+.band p{margin:8px 0 0;color:#c4cfea}
+main{max-width:720px;margin:-36px auto 30px;padding:0 max(3vw,12px)}
+.card{background:var(--panel);border-radius:14px;box-shadow:0 12px 30px rgba(11,31,75,.16);padding:16px;margin-bottom:12px}
+.card h2{font-size:21px;margin-bottom:8px}
+.card p,.card li{margin:6px 0}
+ul{padding-left:20px;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:13px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.bar i{display:block;height:10px;border-radius:6px;background:var(--acc)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;background:var(--line);color:var(--ink)}
+.tag.x{background:var(--acc);color:#fff}
+.small{font-size:14px;color:var(--mute)}
+a.btn{display:block;text-align:center;min-height:46px;line-height:46px;border-radius:10px;background:var(--acc);color:#fff;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Guía ESMIL Especialistas</h1>
+  <p>Administración General, perfil Contabilidad y Auditoría. Pruebas físicas para noviembre de 2027.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Cómo se arma la nota</h2>
+    <div class="bar"><div><span>Académicas</span><i style="width:100%"></i></div><b>50 %</b></div>
+    <div class="bar"><div><span>Carpeta y méritos</span><i style="width:40%"></i></div><b>20 %</b></div>
+    <div class="bar"><div><span>Pruebas físicas</span><i style="width:30%"></i></div><b>15 %</b></div>
+    <div class="bar"><div><span>Entrevista</span><i style="width:30%"></i></div><b>15 %</b></div>
+    <p class="small">Excluyentes, sin puntaje: documentos, valoración médica y psicológica, y pruebas de confianza. Si no pasas una, quedas fuera.</p>
+  </section>
+
+  <section class="card">
+    <h2>Pruebas físicas, hombres de 26 a 29</h2>
+    <table>
+      <tr><th>Prueba</th><th>Para el máximo</th><th>Meta del plan</th></tr>
+      <tr><td>2 millas</td><td>15:14 (mínimo 17:14)</td><td>Bajo 14:30</td></tr>
+      <tr><td>Flexiones en 1:30</td><td>33 (mínimo 9)</td><td>45</td></tr>
+      <tr><td>Plancha</td><td>1:20</td><td>2:00</td></tr>
+      <tr><td>Natación 150 m</td><td>4:40</td><td>200 m bajo 3:30</td></tr>
+      <tr><td>Salto de 5 m</td><td><span class="tag x">Excluyente</span></td><td>Saltar sin dudar</td></tr>
+    </table>
+    <p class="small">Todo en un solo día, en ese orden.</p>
+    <a class="btn" href="plan.pdf" target="_blank" rel="noopener">Abrir el plan completo en PDF</a>
+  </section>
+
+  <section class="card">
+    <h2>Psicológicas</h2>
+    <ul>
+      <li>Primero test de aptitudes y cognitivos, parecido al BAT-7: numérico, verbal, abstracto, espacial y mecánico. Se practica en la pestaña Aptitudes.</li>
+      <li>Después, cuestionarios de personalidad y entrevista con un psicólogo. Evalúan personalidad, capacidades mentales, rasgos psicopatológicos y riesgo psicosocial.</li>
+      <li>La personalidad no se estudia. Responde rápido, sincero y sin dejar en blanco. Hay preguntas repetidas y otras que detectan a quien quiere quedar perfecto.</li>
+      <li>El mismo día va la prueba toxicológica. No hace falta ir en ayunas.</li>
+      <li>Ropa: calentador negro o azul, por dentro blanco (pantaloneta, camiseta y medias). Cabello corto y afeitado.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Pruebas de confianza</h2>
+    <table>
+      <tr><th>Técnico</th><th>Psicosocial</th></tr>
+      <tr><td>Polígrafo</td><td>Evaluación psicológica</td></tr>
+      <tr><td>Análisis de estrés de voz</td><td>Evaluación socioeconómica</td></tr>
+    </table>
+    <ul>
+      <li>Buscan señales de engaño y revisan tu entorno social, familiar y económico.</li>
+      <li>Normalmente llenas un formulario largo, luego una entrevista donde te leen las preguntas antes, y al final el polígrafo con preguntas de sí o no: drogas, delitos, vínculos con bandas, datos falsos, ofertas para favorecerte.</li>
+      <li>Lo que más hace fallar es contradecirse o esconder algo. Si algo te preocupa, dilo en la entrevista previa con contexto.</li>
+      <li>Antes: estar en la ciudad 24 h antes, nada de alcohol ni energizantes en las 24 h previas, dormir de 6 a 8 horas.</li>
+      <li>Llevar cédula, copia legible y comprobante de pago impreso. Entrar sin celular. Avisar si tomas algún tratamiento.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Académicas: 5 temas</h2>
+    <table>
+      <tr><th>Tema</th><th>Normas</th></tr>
+      <tr><td>1. Presupuesto</td><td>COPLAFIP, libros I y II, ciclo presupuestario</td></tr>
+      <tr><td>2. Contabilidad gubernamental</td><td>COPLAFIP cap. V, LRTI (renta e IVA), SINFIP, NTCG 4, 11, 31 y 34</td></tr>
+      <tr><td>3. Tesorería</td><td>COPLAFIP cap. VI, SINFIP, NTT 3, 4, 7, 11 y 12</td></tr>
+      <tr><td>4. Contratación pública</td><td>LOSNCP. Banco listo en la pestaña Académico</td></tr>
+      <tr><td>5. Control gubernamental</td><td>Ley de la Contraloría, Normas de Control Interno 100 a 400</td></tr>
+    </table>
+    <p class="small">Teórica y práctica. No publican número de preguntas ni nota mínima.</p>
+  </section>
+
+  <section class="card">
+    <h2>Entrevista y méritos</h2>
+    <ul>
+      <li>La entrevista es con un tribunal y van tus papás o representantes. Evalúan cómo te expresas, rasgos de personalidad y nivel socioeconómico.</li>
+      <li>Prepara: por qué el Ejército, por qué Administración General, tu experiencia laboral y tu maestría.</li>
+      <li>Méritos: títulos, maestría, cursos certificados, certificados de experiencia legalizados y de cargos de responsabilidad. Ve juntándolos desde ya.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Requisitos y costos</h2>
+    <ul>
+      <li>Hasta 29 años, 11 meses y 30 días al ingresar (35 con maestría). Título registrado en la SENESCYT y 2 años de experiencia desde el registro. Estatura mínima 1,60 m descalzo.</li>
+      <li>Máximo un tatuaje, no visible con ropa deportiva y de hasta 10 cm.</li>
+      <li>Fase II en el proceso 2027: psicológicas 85 USD, toxicológica 12 USD, confianza 93 USD. Total 190 USD.</li>
+      <li>Nadie garantiza el ingreso a cambio de dinero. Las cuentas para pagar se revisan solo en la página oficial del proceso.</li>
+    </ul>
+  </section>
+  <p class="small" style="padding:0 6px">Fuentes: prospectos ESMIL 2026 y página Fase II Especialistas 2027 del Ejército Ecuatoriano. Revisar el prospecto del año en que postules.</p>
+</main>
+</body>
+</html>

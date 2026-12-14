@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Simulador de aptitudes</title>
+<meta name="claude:search" content="Simulador de pruebas de aptitudes para exámenes de ingreso: razonamiento numérico, verbal, abstracto, espacial, mecánico, atención y ortografía. Genera preguntas nuevas cada vez, con explicación, práctica por área y simulacro cronometrado con resultados por área. Parecido a un test psicotécnico tipo BAT o a una batería de aptitudes.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--band:#0b1f4b;--panel:light-dark(#ffffff,#0f1d42);--ink:light-dark(#14182a,#e8ecf6);--mute:light-dark(#566079,#9ba7c4);--line:light-dark(#d9dfeb,#22305a);--acc:#e0115f;--ok:#14866d;--okbg:light-dark(#e3f4ef,#0d3a31);--bad:#c0123f;--badbg:light-dark(#fde7ee,#3d0d1f);--sh:light-dark(#b9c2d6,#4a5784);--c1:light-dark(#f2f4f9,#55618c);--c2:light-dark(#9aa6c2,#2c3762);--c3:light-dark(#5d6a8c,#1a2348)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+.band{background:var(--band);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px) clamp(70px,9vw,110px)}
+.band h1{font-size:clamp(30px,5vw,48px);font-weight:800}
+.band p{margin:10px 0 0;color:#c4cfea;max-width:70ch}
+main{max-width:980px;margin:clamp(-90px,-7vw,-56px) auto 40px;padding:0 max(4vw,16px)}
+.card{background:var(--panel);border-radius:14px;box-shadow:0 18px 40px rgba(11,31,75,.18);padding:clamp(18px,3.5vw,34px)}
+.sim{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:22px}
+.sim h2{font-size:clamp(22px,3vw,28px)}.sim p{margin:4px 0 0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.area{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.area h3{font-size:20px}.area p{margin:0;font-size:14px;color:var(--mute);flex:1}
+.bar{height:8px;background:var(--line);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.small{font-size:13px;color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:3px 11px;font-weight:600;font-size:13px}
+.tm{font:600 18px "Red Hat Mono",monospace;color:var(--ink)}.tm.low{color:var(--bad)}
+.prog{height:6px;background:var(--line);border-radius:6px;margin:14px 0 20px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc)}
+.q{font:600 clamp(18px,2.4vw,22px)/1.35 "Red Hat Text",sans-serif;margin-bottom:18px}
+.q p{margin:0 0 12px}
+.seq{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--ink)}
+.qm{font:800 34px "Red Hat Display",sans-serif;color:var(--acc);padding:0 8px}
+.code{font:500 clamp(18px,3vw,24px)/1.7 "Red Hat Mono",monospace;letter-spacing:.12em;background:var(--bg);border-radius:10px;padding:12px 16px;overflow-x:auto;white-space:nowrap}
+.opts{display:grid;gap:10px}
+.opts.pic{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:500 16px/1.4 "Red Hat Text",sans-serif;cursor:pointer}
+.opts.pic .opt{flex-direction:column;justify-content:center}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-weight:700;font-size:14px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .l{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}.opt.bad .l{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.exp{margin-top:18px;padding:15px 17px;border-radius:10px;background:var(--bg)}
+.exp h3{font-size:18px;margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+.btn{min-height:46px;padding:0 20px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:600 16px "Red Hat Text",sans-serif;cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.big{font:800 64px "Red Hat Display",sans-serif;color:var(--acc);line-height:1}
+.res{display:grid;gap:8px;margin:18px 0}
+.res div{display:grid;grid-template-columns:110px minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:15px}
+.rev{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.rev .q{font-size:17px}
+.fig{width:64px;height:64px}
+.fig .fr{fill:none;stroke:currentColor;stroke-width:2}.fig .fl{fill:var(--sh);stroke:currentColor;stroke-width:2}
+.fig line,.fig path{stroke:currentColor;stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .dt{fill:currentColor}
+.poly{width:84px;height:84px}.poly rect{fill:var(--sh);stroke:currentColor;stroke-width:1.5}.poly.mod rect{fill:var(--acc)}
+.cube{width:min(100%,240px);height:auto}.cube polygon{stroke:var(--ink);stroke-width:1;stroke-linejoin:round}
+.cube .t{fill:var(--c1)}.cube .a{fill:var(--c2)}.cube .b{fill:var(--c3)}
+.mech{width:min(100%,420px);height:auto}.mech .g{fill:none;stroke:currentColor;stroke-width:6;stroke-dasharray:3.5 3}.mech .gi{fill:var(--sh);stroke:currentColor;stroke-width:1.5}
+.mech .ln{stroke:currentColor;stroke-width:3;fill:none}.mech text{fill:currentColor;font:600 13px "Red Hat Text",sans-serif}
+.mech .bx{fill:var(--sh);stroke:currentColor;stroke-width:2}.mech .fu{fill:var(--acc)}
+.note{font-size:14px;color:var(--mute);margin:18px 2px 0}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Simulador de aptitudes</h1>
+  <p>Numérico, verbal, abstracto, espacial, mecánico, atención y ortografía. Las preguntas numéricas, abstractas, espaciales, mecánicas y de atención se generan nuevas cada vez, así que nunca se acaban.</p>
+</header>
+<main>
+  <section class="card" id="app" aria-live="polite"></section>
+  <p class="note">Preguntas de práctica del mismo estilo que las baterías de aptitudes, no son las del examen real. El avance se guarda solo en este navegador.</p>
+</main>
+<script>
+{
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const P=a=>a[R(0,a.length-1)];
+const sh=a=>{a=[...a];for(let j=a.length-1;j>0;j--){const k=R(0,j);[a[j],a[k]]=[a[k],a[j]]}return a};
+const f=x=>String(Math.round(x*100)/100).replace('.',',');
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function opts(ans,d){const o=sh([ans,...d]);return{o,a:o.indexOf(ans)}}
+function nd(ans,c){const s=[];for(const x of c){if(x!==ans&&x>0&&Number.isFinite(x)&&!s.includes(x)&&s.length<3)s.push(x)}let k=1;while(s.length<3){for(const v of[ans+k,ans-k])if(v!==ans&&v>0&&!s.includes(v)&&s.length<3)s.push(v);k++}return s}
+const N=(q,ans,c,e)=>({q,...opts(f(ans),nd(ans,c).map(f)),e});
+
+/* NUMÉRICO */
+function serie(){
+  const t=R(0,3);let s,ans,e,c;
+  if(t===0){let d=R(3,12)*P([1,-1]),a=R(2,30);if(d<0)a+=-d*6;s=[0,1,2,3,4].map(i=>a+d*i);ans=a+5*d;c=[ans+d,ans+1,ans-2];e=`Cada término ${d>0?'suma':'resta'} ${Math.abs(d)}.`}
+  else if(t===1){const a=R(1,5),r=P([2,3]);s=[0,1,2,3,4].map(i=>a*r**i);ans=a*r**5;c=[2*s[4]-s[3],ans-r,ans*r];e=`Cada término se multiplica por ${r}.`}
+  else if(t===2){const a=R(1,10),d0=R(1,4),st=R(1,3);s=[a];const df=[];for(let i=0;i<4;i++){df.push(d0+st*i);s.push(s[i]+d0+st*i)}df.push(d0+st*4);ans=s[4]+d0+st*4;c=[ans+st,ans-st,ans+1];e=`Las diferencias crecen de ${st} en ${st}: ${df.join(', ')}.`}
+  else{const a=R(1,10),d1=R(2,6),b=R(30,50),d2=R(2,5);s=[a,b,a+d1,b-d2,a+2*d1,b-2*d2];ans=a+3*d1;c=[b-3*d2,ans+d1,ans-1];e=`Son dos series intercaladas: una sube de ${d1} en ${d1} (${a}, ${a+d1}, ${a+2*d1}…) y otra baja de ${d2} en ${d2}. Toca la primera.`}
+  return N(`¿Qué número sigue? ${s.join(', ')}, …`,ans,c,e);
+}
+function porc(){
+  let p,b;
+  if(R(0,1)){do{p=P([5,10,12,15,20,25,30,40,75]);b=R(2,40)*10}while(p*b%100);const ans=p*b/100;return N(`¿Cuánto es el ${p} % de ${b}?`,ans,[ans*2,b-ans,ans+5],`${b} × ${p} ÷ 100 = ${ans}.`)}
+  do{p=P([10,15,20,25,30,40]);b=R(2,40)*10}while(p*b%100);const d=p*b/100,ans=b-d;
+  return N(`Una chaqueta cuesta ${b} dólares y tiene ${p} % de descuento. ¿Cuánto se paga?`,ans,[d,b+d,ans-5],`Descuento: ${b} × ${p} ÷ 100 = ${d}. Se paga ${b} − ${d} = ${ans}.`);
+}
+function regla(){
+  if(R(0,1)){let w1,d1,pr,w2;for(;;){w1=R(2,8);d1=R(4,15);pr=w1*d1;const dv=[];for(let k=2;k<=20;k++)if(pr%k===0&&k!==w1)dv.push(k);if(dv.length){w2=P(dv);break}}const ans=pr/w2;
+    return N(`Si ${w1} obreros terminan una obra en ${d1} días, ¿en cuántos días la terminan ${w2} obreros trabajando al mismo ritmo?`,ans,[Math.round(d1*w2/w1),ans+1,ans+2],`Es inversa: más obreros, menos días. ${w1} × ${d1} = ${pr} jornadas, y ${pr} ÷ ${w2} = ${ans}.`)}
+  const u=R(2,9),n1=R(2,9);let n2;do n2=R(3,15);while(n2===n1);const ans=n2*u;
+  return N(`Si ${n1} cuadernos cuestan ${n1*u} dólares, ¿cuánto cuestan ${n2}?`,ans,[ans+u,ans-u,n1*u+n2],`Cada cuaderno cuesta ${n1*u} ÷ ${n1} = ${u}. Entonces ${n2} × ${u} = ${ans}.`);
+}
+function ecu(){const x=R(2,15),a=R(2,9),b=R(1,30),c=a*x+b;return N(`Si ${a}x + ${b} = ${c}, ¿cuánto vale x?`,x,[Math.round((c+b)/a),x+1,x-1],`${a}x = ${c} − ${b} = ${c-b}, entonces x = ${c-b} ÷ ${a} = ${x}.`)}
+function vel(){
+  let v,t;do{v=P([40,48,60,72,80,90,100,120]);t=P([30,45,90,120,150,180])}while(v*t%60);
+  const d=v*t/60,h=Math.floor(t/60),m=t%60,tt=[h?h+' h':'',m?m+' min':''].filter(Boolean).join(' ');
+  return N(`Un vehículo recorre ${d} km en ${tt} a velocidad constante. ¿A qué velocidad va, en km/h?`,v,[v+10,v-10,Math.round(d/(h||1))],`${tt} = ${f(t/60)} h. Velocidad = ${d} ÷ ${f(t/60)} = ${v} km/h.`);
+}
+function edad(){
+  const [k,m]=P([[3,2],[4,3],[5,3]]),n=R(3,12),p=n*(m-1)/(k-m);
+  return N(`Una madre tiene ${k} veces la edad de su hijo. Dentro de ${n} años tendrá ${m} veces la edad de él. ¿Qué edad tiene el hijo hoy?`,p,[n,p*2,p+n],`Si el hijo tiene x: ${k}x + ${n} = ${m}(x + ${n}), de donde x = ${p}. Comprobación: hoy ${k*p} y ${p}; en ${n} años ${k*p+n} y ${p+n}.`);
+}
+function frac(){
+  const [a,b,c,d]=P([[1,3,1,4],[1,2,1,5],[2,5,1,4],[1,4,1,6],[1,3,1,6],[3,8,1,4]]);
+  const L=b*d/gcd(b,d),rn=L-a*L/b-c*L/d,k=R(5,30),S=L*k,rem=rn*k;
+  return N(`Gasto ${a}/${b} de mi sueldo en arriendo y ${c}/${d} en comida. Si me quedan ${rem} dólares, ¿cuánto gano?`,S,[Math.round(rem*L/(L-rn)),S-L,rem*2],`Gasto ${a}/${b} + ${c}/${d} = ${L-rn}/${L}, así que me queda ${rn}/${L}. Si ${rn}/${L} son ${rem}, el sueldo es ${rem} ÷ ${rn} × ${L} = ${S}.`);
+}
+const genNum=()=>P([serie,serie,porc,regla,ecu,vel,edad,frac])();
+
+/* BANCOS FIJOS: la primera opción es la correcta */
+const VERBAL=[
+["Sinónimo de EFÍMERO","pasajero","eterno","frágil","veloz","Efímero es lo que dura poco."],
+["Sinónimo de OBSOLETO","anticuado","costoso","nuevo","pesado","Obsoleto es lo que ya no se usa por viejo."],
+["Sinónimo de PERSPICAZ","sagaz","terco","lento","amable","Perspicaz es quien capta rápido lo que no es evidente."],
+["Sinónimo de DILIGENTE","esmerado","perezoso","elegante","callado","Diligente es cuidadoso y rápido en lo que hace."],
+["Sinónimo de INOCUO","inofensivo","tóxico","inútil","invisible","Inocuo es lo que no hace daño."],
+["Sinónimo de EXIGUO","escaso","enorme","exacto","extraño","Exiguo es insuficiente, escaso."],
+["Sinónimo de MITIGAR","atenuar","agravar","ocultar","mentir","Mitigar es reducir la fuerza de algo."],
+["Sinónimo de PROBO","honrado","astuto","prudente","rico","Probo es quien tiene integridad y honradez."],
+["Sinónimo de SOSLAYAR","eludir","enfrentar","aclarar","sostener","Soslayar es esquivar una dificultad."],
+["Sinónimo de ACATAR","obedecer","rechazar","acabar","atacar","Acatar es cumplir una orden o norma."],
+["Antónimo de PRÓDIGO","tacaño","generoso","derrochador","rico","Pródigo es quien gasta sin medida; lo contrario es tacaño."],
+["Antónimo de LOCUAZ","callado","hablador","lúcido","alegre","Locuaz es quien habla mucho."],
+["Antónimo de PERENNE","caduco","constante","verde","eterno","Perenne es lo que dura siempre; caduco es lo que se acaba."],
+["Antónimo de SUMISO","rebelde","obediente","humilde","tranquilo","Sumiso es quien se somete; lo contrario es rebelde."],
+["Antónimo de DIÁFANO","opaco","claro","limpio","brillante","Diáfano es lo que deja pasar la luz."],
+["Antónimo de ESTÉRIL","fecundo","árido","limpio","vacío","Estéril es lo que no produce; fecundo es lo que sí."],
+["Antónimo de ALTRUISTA","egoísta","generoso","solidario","valiente","Altruista es quien piensa en los demás."],
+["Antónimo de AGILIZAR","entorpecer","acelerar","facilitar","impulsar","Agilizar es hacer más rápido; entorpecer es trabar."],
+["Libro es a biblioteca como cuadro es a…","museo","pintor","marco","color","Relación objeto y lugar donde se guarda y exhibe."],
+["Médico es a hospital como soldado es a…","cuartel","guerra","fusil","uniforme","Relación persona y lugar donde trabaja."],
+["Ojo es a ver como oído es a…","oír","oreja","sonido","música","Relación órgano y función."],
+["Pez es a cardumen como lobo es a…","manada","bosque","aullido","presa","Relación individuo y grupo."],
+["Termómetro es a temperatura como barómetro es a…","presión","clima","lluvia","altura","Relación instrumento y lo que mide."],
+["Juez es a sentencia como médico es a…","diagnóstico","hospital","enfermo","bata","Relación profesional y lo que emite al concluir su análisis."],
+["Escritor es a pluma como carpintero es a…","serrucho","mesa","madera","taller","Relación oficio y herramienta."],
+["Frío es a calor como oscuridad es a…","luz","noche","sombra","negro","Relación de opuestos."],
+["Completa: A pesar de su ___, el equipo terminó el proyecto a tiempo.","cansancio","descanso","éxito","alegría","A pesar de pide algo que dificulte, como el cansancio."],
+["Completa: El informe fue tan ___ que nadie entendió las conclusiones.","confuso","claro","breve","preciso","Si nadie entendió, el informe era confuso."],
+["Completa: La auditoría detectó ___ en el manejo de los fondos y se abrió una investigación.","irregularidades","aciertos","ahorros","mejoras","Solo algo indebido justifica una investigación."],
+["Completa: Quien es ___ no gasta más de lo que gana.","prudente","pródigo","impulsivo","ostentoso","Prudente es quien actúa con cuidado."],
+["¿Cuál palabra no pertenece al grupo?","zanahoria","manzana","pera","uva","Las demás son frutas; la zanahoria es hortaliza."],
+["¿Cuál palabra no pertenece al grupo?","sargento","coronel","mayor","capitán","Coronel, mayor y capitán son oficiales; sargento es voluntario o suboficial."],
+["¿Cuál palabra no pertenece al grupo?","auditoría","activo","pasivo","patrimonio","Activo, pasivo y patrimonio forman la ecuación contable."],
+["¿Cuál palabra no pertenece al grupo?","Lima","Quito","Guayaquil","Cuenca","Las demás son ciudades de Ecuador."],
+["¿Cuál palabra no pertenece al grupo?","clavo","martillo","destornillador","alicate","Las demás son herramientas; el clavo es un material."],
+["¿Cuál palabra no pertenece al grupo?","bolsa","dólar","euro","yen","Las demás son monedas."]
+];
+const ORTO=[
+["exhaustivo","exaustivo","exhaustibo","ezhaustivo"],["excepción","exepción","excepsión","esepción"],["adquirir","adquerir","aquirir","adquirír"],
+["vehículo","veículo","behículo","vehícolo"],["hipótesis","ipótesis","hipótesys","hipótezis"],["exhibición","exibición","exhivición","exhibisión"],
+["absorber","absorver","apsorber","abzorber"],["cohesión","coesión","cohención","cohecsión"],["proveer","probeer","proveher","provéer"],
+["reivindicar","reinvindicar","reibindicar","reivíndicar"],["desahucio","desaucio","deshaucio","desahusio"],["convalecencia","convalescencia","combalecencia","convalesencia"],
+["exuberante","exhuberante","esuberante","exuverante"],["adolescente","adolecente","adoslescente","adolesente"],["prescindir","precindir","prescinsir","presindir"],
+["extravagante","estravagante","extrabagante","extravagánte"],["bienvenido","bienbenido","vienvenido","bien venido"],["subrayar","subrallar","suvrayar","subraiar"]
+];
+const MEC=[
+["Dos poleas están unidas por una correa. La pequeña tiene la mitad del diámetro de la grande. Si la grande da 1 vuelta, la pequeña da:","2 vueltas","media vuelta","1 vuelta","4 vueltas","La correa recorre la misma distancia en ambas; la pequeña, al tener la mitad del perímetro, da el doble de vueltas."],
+["Si la correa que une dos poleas se cruza en forma de X, las poleas giran:","en sentidos opuestos","en el mismo sentido","a la misma velocidad siempre","no pueden girar","La correa cruzada invierte el sentido de giro."],
+["Para aflojar un perno muy apretado conviene usar:","una llave de mango más largo","una llave de mango más corto","más rapidez al girar","una llave más liviana","Más brazo de palanca da más torque con la misma fuerza."],
+["¿En qué parte de una represa es mayor la presión del agua?","en el fondo","en la superficie","en el medio","es igual en todas","La presión aumenta con la profundidad."],
+["Sin resistencia del aire, una bola de hierro y una de madera del mismo tamaño se sueltan a la vez desde la misma altura:","llegan al mismo tiempo","llega primero la de hierro","llega primero la de madera","depende de la altura","Sin aire, todos los cuerpos caen con la misma aceleración."],
+["Para subir un barril a un camión con menos fuerza conviene una rampa:","más larga y menos inclinada","más corta y más inclinada","de cualquier largo","vertical","El plano inclinado reduce la fuerza a cambio de recorrer más distancia."],
+["Unas tijeras cortan un cartón grueso con menos esfuerzo si el cartón se pone:","cerca del eje","en la punta","en el medio","da igual","Cerca del eje la carga tiene menos brazo y la mano tiene más ventaja."],
+["Dos engranajes montados en el mismo eje:","giran en el mismo sentido y a las mismas rpm","giran en sentidos opuestos","giran a velocidades distintas","no pueden girar","Al estar en el mismo eje giran como una sola pieza."],
+["En vasos comunicantes de distinta forma, el nivel del agua:","queda a la misma altura en todos","sube más en el más ancho","sube más en el más angosto","depende del volumen de cada uno","En vasos comunicantes el líquido alcanza el mismo nivel."],
+["Una carretilla es una palanca de:","segundo género, la carga está entre el apoyo y la fuerza","primer género, el apoyo está en el medio","tercer género, la fuerza está en el medio","no es una palanca","El apoyo es la rueda, la carga va en el medio y la fuerza en los mangos."],
+["Una polea fija sirve para:","cambiar la dirección de la fuerza sin reducirla","reducir la fuerza a la mitad","aumentar la velocidad de la carga","duplicar la fuerza","La polea fija solo cambia la dirección; la móvil reduce la fuerza."],
+["Para abrir un frasco con tapa metálica muy ajustada, se pone la tapa bajo agua caliente porque:","el metal se dilata más que el vidrio","el vidrio se encoge","el agua lubrica la rosca","el calor ablanda el vidrio","Los metales se dilatan más con el calor y la tapa se afloja."]
+];
+function deck(bank,mk){let d=[];return()=>{if(!d.length)d=sh(bank);return mk(d.pop())}}
+const genVerbal=deck(VERBAL,x=>({q:x[0],...opts(x[1],x.slice(2,5)),e:x[5]}));
+const genOrto=deck(ORTO,x=>({q:'¿Cuál palabra está bien escrita?',...opts(x[0],x.slice(1)),e:`Se escribe ${x[0]}.`}));
+const bankMec=deck(MEC,x=>({q:x[0],...opts(x[1],x.slice(2,5)),e:x[5]}));
+
+/* ABSTRACTO */
+const key=s=>`${((s.r%360)+360)%360}|${s.n}|${s.f}`;
+function fr(s){
+  const dots=Array.from({length:s.n},(_,i)=>`<circle cx="${35-(s.n-1)*3.5+i*7}" cy="60" r="2.6"/>`).join('');
+  return `<svg viewBox="0 0 70 70" class="fig" aria-hidden="true"><rect x="2" y="2" width="66" height="66" rx="6" class="${s.f?'fl':'fr'}"/><g transform="rotate(${s.r} 35 30)"><line x1="35" y1="45" x2="35" y2="14"/><path d="M28 21 L35 13 L42 21"/></g><g class="dt">${dots}</g></svg>`;
+}
+function genAbs(){
+  const dr=P([45,90,-90,135,-45]),ch=sh(['r','n','f']).slice(0,R(2,3)),s0={r:P([0,45,90,180]),n:R(1,2),f:R(0,1)===1};
+  const st=i=>({r:ch.includes('r')?s0.r+dr*i:s0.r,n:ch.includes('n')?s0.n+i:s0.n,f:ch.includes('f')?(i%2?!s0.f:s0.f):s0.f});
+  const seq=[0,1,2,3].map(st),ans=st(4),ak=key(ans);
+  const cand=sh([{...ans,r:ans.r+dr},{...ans,r:ans.r-dr},{...ans,n:ans.n+1},{...ans,n:Math.max(1,ans.n-1)},{...ans,f:!ans.f},{...ans,r:ans.r+180},{...ans,f:!ans.f,r:ans.r+dr}]);
+  const ks=[ak],ds=[];for(const c of cand){const k=key(c);if(!ks.includes(k)&&ds.length<3){ks.push(k);ds.push(c)}}
+  const o=sh([ans,...ds]);
+  const r=[];
+  r.push(ch.includes('r')?`la flecha gira ${Math.abs(dr)}° en sentido ${dr>0?'horario':'antihorario'} cada vez`:'la flecha no gira');
+  r.push(ch.includes('n')?'los puntos aumentan de uno en uno':'los puntos no cambian');
+  r.push(ch.includes('f')?'el fondo se alterna entre vacío y sombreado':'el fondo no cambia');
+  return{q:`<p>¿Qué figura sigue en la serie?</p><div class="seq">${seq.map(fr).join('')}<span class="qm">?</span></div>`,o:o.map(fr),a:o.indexOf(ans),pic:1,e:`Hay que mirar cada elemento por separado: ${r.join(', ')}.`};
+}
+
+/* ESPACIAL */
+const norm=a=>{const mx=Math.min(...a.map(p=>p[0])),my=Math.min(...a.map(p=>p[1]));return a.map(([x,y])=>[x-mx,y-my]).sort((p,q)=>p[1]-q[1]||p[0]-q[0])};
+const K=a=>norm(a).map(p=>p.join(',')).join(';');
+const rotN=(a,k)=>{for(let i=0;i<k;i++)a=a.map(([x,y])=>[y,-x]);return a};
+function poly(){
+  for(;;){const s=R(5,6),c=[[0,0]];while(c.length<s){const[x,y]=P(c),[dx,dy]=P([[1,0],[-1,0],[0,1],[0,-1]]);if(!c.some(p=>p[0]===x+dx&&p[1]===y+dy))c.push([x+dx,y+dy])}
+    const keys=[0,1,2,3].map(k=>K(rotN(c,k)));if(new Set(keys).size<4)continue;
+    const m=c.map(([x,y])=>[-x,y]);if([0,1,2,3].some(k=>keys.includes(K(rotN(m,k)))))continue;return{c,m}}
+}
+function dp(a,cls=''){const n=norm(a),w=Math.max(...n.map(p=>p[0]))+1,h=Math.max(...n.map(p=>p[1]))+1,z=13,ox=(84-w*z)/2,oy=(84-h*z)/2;
+  return `<svg viewBox="0 0 84 84" class="poly ${cls}" aria-hidden="true">${n.map(([x,y])=>`<rect x="${ox+x*z}" y="${oy+y*z}" width="${z}" height="${z}"/>`).join('')}</svg>`}
+function genPoly(){const{c,m}=poly(),k=R(1,3),ok=dp(rotN(c,k)),ds=sh([0,1,2,3]).slice(0,3).map(j=>dp(rotN(m,j))),o=sh([ok,...ds]);
+  return{q:`<p>¿Cuál opción es la misma figura solo girada en el plano, sin voltearla como en un espejo?</p><div class="seq">${dp(c,'mod')}</div>`,o,a:o.indexOf(ok),pic:1,e:'La correcta es la misma figura girada. Las otras tres están volteadas (son su imagen en espejo) y ningún giro las hace coincidir. Truco: fíjate en hacia qué lado sale la pieza que sobresale.'}}
+function genCubes(){
+  let h,t;for(;;){h=[[0,0,0],[0,0,0],[0,0,0]];h[0][0]=R(2,4);for(let i=0;i<3;i++)for(let j=0;j<3;j++){if(!i&&!j)continue;const mx=Math.min(i?h[i-1][j]:9,j?h[i][j-1]:9);h[i][j]=R(Math.max(0,mx-2),mx)}t=h.flat().reduce((a,b)=>a+b,0);if(t>=5&&t<=20)break}
+  const cs=[];for(let x=0;x<3;x++)for(let y=0;y<3;y++)for(let z=0;z<h[x][y];z++)cs.push([x,y,z]);cs.sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2]));
+  const pt=(x,y,z)=>[(x-y)*18,(x+y)*10.4-z*20.8],pts=[],pl=[];
+  const poly4=(c,arr)=>{const p=arr.map(v=>pt(...v));pts.push(...p);return `<polygon class="${c}" points="${p.map(q=>q.map(n=>n.toFixed(1)).join(',')).join(' ')}"/>`};
+  for(const[x,y,z]of cs)pl.push(poly4('a',[[x+1,y,z],[x+1,y+1,z],[x+1,y+1,z+1],[x+1,y,z+1]])+poly4('b',[[x,y+1,z],[x+1,y+1,z],[x+1,y+1,z+1],[x,y+1,z+1]])+poly4('t',[[x,y,z+1],[x+1,y,z+1],[x+1,y+1,z+1],[x,y+1,z+1]]));
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs)-4,y0=Math.min(...ys)-4,w=Math.max(...xs)-x0+4,hh=Math.max(...ys)-y0+4;
+  const hs=h.flat().filter(Boolean);
+  return{q:`<p>¿Cuántos cubos hay en total? Todas las pilas están apoyadas en el piso y no hay huecos.</p><div class="seq"><svg class="cube" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${hh.toFixed(1)}" aria-hidden="true">${pl.join('')}</svg></div>`,...opts(String(t),nd(t,[t-1,t+1,t+2,t-2]).map(String)),e:`Cuenta pila por pila, mirando la cara de arriba de cada una y su altura: ${hs.join(' + ')} = ${t}.`};
+}
+const genEsp=()=>R(0,1)?genPoly():genCubes();
+
+/* MECÁNICO */
+function gears(){
+  const n=R(3,6),d0=P(['horario','antihorario']),ot=d0==='horario'?'antihorario':'horario',last=n%2?d0:ot;
+  const rs=Array.from({length:n},()=>R(14,22));let x=8,g='';
+  rs.forEach((r,i)=>{x+=i?rs[i-1]+r+2:r;g+=`<circle class="g" cx="${x}" cy="34" r="${r-2}"/><circle class="gi" cx="${x}" cy="34" r="${r-5}"/><text x="${x}" y="38" text-anchor="middle">${i+1}</text>`});
+  const W=x+rs[n-1]+8,cap=s=>s[0].toUpperCase()+s.slice(1);const o=sh(['Horario','Antihorario','No puede girar','Depende del tamaño']);
+  return{q:`<p>El engranaje 1 gira en sentido ${d0}. ¿En qué sentido gira el engranaje ${n}?</p><div class="seq"><svg class="mech" viewBox="0 0 ${W} 68" aria-hidden="true">${g}</svg></div>`,o,a:o.indexOf(cap(last)),e:`Cada engranaje gira al revés del que lo mueve. Los de número impar giran igual que el 1 y los pares al contrario; el ${n} es ${n%2?'impar':'par'}, así que gira en sentido ${last}. El tamaño cambia la velocidad, no el sentido.`};
+}
+function speed(){let tA,tB,rA;do{tA=P([12,15,20,24,30,36,40,48,60]);tB=P([12,15,20,24,30,36,40,48,60]);rA=P([30,40,45,60,80,90,100,120,150,180,200,240,300])}while(tA===tB||rA*tA%tB);const ans=rA*tA/tB;
+  return N(`El engranaje A tiene ${tA} dientes y gira a ${rA} rpm. Mueve al engranaje B, que tiene ${tB} dientes. ¿A cuántas rpm gira B?`,ans,[Math.round(rA*tB/tA),rA,ans+10],`Dientes por vueltas se conserva: ${tA} × ${rA} = ${tB} × x, así que x = ${ans} rpm. El de más dientes gira más lento.`)}
+function lever(){let W,d1,d2,F;do{W=P([20,30,40,60,80,100,120]);d1=P([0.5,1,1.5,2]);d2=P([1,2,3,4,5]);F=W*d1/d2}while(d2<=d1||!Number.isInteger(F*10));
+  const px=20+d1/(d1+d2)*260;
+  const svg=`<svg class="mech" viewBox="0 0 300 120" aria-hidden="true"><line class="ln" x1="20" y1="60" x2="280" y2="60"/><path class="fu" d="M${px} 62 L${px-12} 84 L${px+12} 84 Z"/><rect class="bx" x="14" y="30" width="34" height="28"/><text x="31" y="49" text-anchor="middle">${W} kg</text><path class="ln" d="M276 18 L276 54 M269 45 L276 55 L283 45"/><text x="262" y="16" text-anchor="end">F</text><text x="${(20+px)/2}" y="104" text-anchor="middle">${f(d1)} m</text><text x="${(px+280)/2}" y="104" text-anchor="middle">${f(d2)} m</text></svg>`;
+  return N(`<p>Una carga de ${W} kg está a ${f(d1)} m del punto de apoyo. ¿Qué fuerza, en kg, hay que hacer en el otro extremo, a ${f(d2)} m del apoyo, para equilibrarla?</p><div class="seq">${svg}</div>`,F,[W*d2/d1,W,F*2],`Los momentos se igualan: ${W} × ${f(d1)} = F × ${f(d2)}, así que F = ${f(F)} kg. Más brazo, menos fuerza.`)}
+function pulley(){let W,k;do{W=P([60,80,120,180,240]);k=P([2,3,4,6])}while(W%k);const ans=W/k;
+  return N(`Un polipasto tiene ${k} tramos de cuerda que sostienen una carga de ${W} kg. Sin contar el roce ni el peso de las poleas, ¿qué fuerza hace falta para sostenerla?`,ans,[W,ans*2,W-ans],`La carga se reparte entre los ${k} tramos: ${W} ÷ ${k} = ${ans} kg.`)}
+const genMec=()=>P([gears,gears,speed,lever,pulley,bankMec,bankMec,bankMec])();
+
+/* ATENCIÓN */
+const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function cmp(){const s=Array.from({length:10},()=>P([...CH]));s.splice(5,0,'-');const s1=s.join('');const t=[...s];let i=-1;
+  if(R(0,1)){do i=R(0,10);while(i===5);let c;do c=P([...CH]);while(c===t[i]);t[i]=c}const s2=t.join(''),same=i<0,o=['Iguales','Diferentes'];
+  return{q:`<p>¿Los dos códigos son iguales?</p><div class="code">${s1}<br>${s2}</div>`,o,a:same?0:1,e:same?'Son idénticos carácter por carácter.':`Cambia el carácter ${i+1}: ${s1[i]} por ${s2[i]}. Compara en bloques de 3 o 4 caracteres.`}}
+function cnt(){const g=P([['b','d','p','q'],['6','9','8','0'],['E','F','P','R'],['m','n','u','w']]),tg=P(g),s=Array.from({length:30},()=>P(g)),n=s.filter(c=>c===tg).length;
+  const show=s.map((c,i)=>c+((i+1)%5?'':' ')).join('');
+  return N(`<p>¿Cuántas veces aparece ${tg}?</p><div class="code">${show}</div>`,n,[n+1,n-1,n+2],`Aparece ${n} veces. Cuenta por bloques de 5 y suma.`)}
+const genAte=()=>R(0,1)?cmp():cnt();
+
+const AREAS=[
+{id:'num',n:'Numérico',d:'Series, porcentajes, regla de tres, ecuaciones, velocidad, edades y fracciones.',g:genNum},
+{id:'ver',n:'Verbal',d:'Sinónimos, antónimos, analogías, oraciones incompletas y término excluido.',g:genVerbal},
+{id:'abs',n:'Abstracto',d:'Series de figuras: giros, cantidades y sombreados que cambian con una regla.',g:genAbs},
+{id:'esp',n:'Espacial',d:'Figuras giradas frente a figuras en espejo, y conteo de cubos.',g:genEsp},
+{id:'mec',n:'Mecánico',d:'Engranajes, palancas, poleas, presión y principios físicos básicos.',g:genMec},
+{id:'ate',n:'Atención',d:'Comparar códigos y contar símbolos parecidos contra el reloj.',g:genAte},
+{id:'ort',n:'Ortografía',d:'Elegir la palabra bien escrita entre opciones parecidas.',g:genOrto}];
+
+const SK='aptitudes-v1';let st={};try{st=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
+st.a=st.a||{};st.s=st.s||[];
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(st))}catch(e){}};
+const el=document.getElementById('app');
+let S=null,tick=null;
+const mmss=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+
+function home(){
+  clearInterval(tick);S=null;
+  const last=st.s.slice(-3).map(x=>`${x.p}%`).join(' · ');
+  el.innerHTML=`<div class="sim"><div><h2>Simulacro completo</h2><p>35 preguntas, 5 de cada área, en 35 minutos. Ves las respuestas al final.${last?` Últimos: ${last}.`:''}</p></div><button class="btn" id="bSim">Empezar simulacro</button></div>
+  <div class="grid">${AREAS.map(a=>{const r=st.a[a.id]||{ok:0,n:0},p=r.n?Math.round(r.ok/r.n*100):0;
+  return `<div class="area"><h3>${a.n}</h3><p>${a.d}</p><div class="bar"><i style="width:${p}%"></i></div><span class="small">${r.n?`${p}% de aciertos en ${r.n} preguntas`:'Sin practicar todavía'}</span><button class="btn sec" data-a="${a.id}">Practicar 10</button></div>`}).join('')}</div>
+  <div class="row"><button class="btn sec" id="bRst">Borrar avance</button></div>`;
+  document.getElementById('bSim').onclick=()=>begin('sim');
+  el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>begin('prac',b.dataset.a));
+  document.getElementById('bRst').onclick=()=>{st={a:{},s:[]};save();home()};
+}
+function begin(mode,id){
+  const L=[];
+  if(mode==='sim')AREAS.forEach(a=>{for(let k=0;k<5;k++)L.push({...a.g(),ar:a.id})});
+  else{const a=AREAS.find(x=>x.id===id);for(let k=0;k<10;k++)L.push({...a.g(),ar:a.id})}
+  S={mode,L:mode==='sim'?sh(L):L,i:0,ans:[],t0:Date.now(),lim:mode==='sim'?35*60:0};
+  clearInterval(tick);tick=setInterval(upd,1000);show();
+}
+function upd(){const e=Math.floor((Date.now()-S.t0)/1000),t=document.getElementById('tm');
+  if(S.lim){const r=S.lim-e;if(r<=0){end();return}if(t){t.textContent=mmss(r);t.classList.toggle('low',r<120)}}else if(t)t.textContent=mmss(e)}
+const nm=id=>AREAS.find(a=>a.id===id).n;
+function show(){
+  const x=S.L[S.i];
+  el.innerHTML=`<div class="top"><span class="tag">${nm(x.ar)}</span><span>Pregunta ${S.i+1} de ${S.L.length}</span><span class="tm" id="tm">${S.lim?mmss(S.lim):'0:00'}</span></div>
+  <div class="prog"><i style="width:${S.i/S.L.length*100}%"></i></div>
+  <div class="q">${x.q.startsWith('<')?x.q:`<p>${x.q}</p>`}</div>
+  <div class="opts${x.pic?' pic':''}">${x.o.map((o,k)=>`<button class="opt" data-k="${k}"><span class="l">${'ABCD'[k]}</span><span>${o}</span></button>`).join('')}</div>
+  <div id="ex"></div>
+  <div class="row"><button class="btn" id="nx" hidden>${S.i+1<S.L.length?'Siguiente':'Ver resultado'}</button>${S.mode==='sim'?'<button class="btn sec" id="sk">Saltar</button>':''}<button class="btn sec" id="out">Salir</button></div>`;
+  upd();
+  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+  document.getElementById('nx').onclick=next;
+  const sk=document.getElementById('sk');if(sk)sk.onclick=()=>{S.ans[S.i]=-1;next()};
+  document.getElementById('out').onclick=home;
+}
+function pick(k){
+  const x=S.L[S.i];if(S.ans[S.i]!==undefined&&S.mode==='prac')return;S.ans[S.i]=k;
+  if(S.mode==='sim'){next();return}
+  el.querySelectorAll('.opt').forEach(b=>{const j=+b.dataset.k;b.disabled=true;if(j===x.a)b.classList.add('ok');else if(j===k)b.classList.add('bad')});
+  document.getElementById('ex').innerHTML=`<div class="exp"><h3>${k===x.a?'Correcto':'Incorrecto'}</h3><p style="margin:0">${x.e}</p></div>`;
+  const nx=document.getElementById('nx');nx.hidden=false;nx.focus();
+}
+function next(){S.i++;S.i<S.L.length?show():end()}
+function end(){
+  clearInterval(tick);
+  const by={};S.L.forEach((x,i)=>{const r=by[x.ar]=by[x.ar]||{ok:0,n:0};r.n++;if(S.ans[i]===x.a)r.ok++});
+  for(const id in by){const r=st.a[id]=st.a[id]||{ok:0,n:0};r.ok+=by[id].ok;r.n+=by[id].n}
+  const ok=Object.values(by).reduce((a,r)=>a+r.ok,0),n=S.L.length,p=Math.round(ok/n*100),secs=Math.floor((Date.now()-S.t0)/1000);
+  if(S.mode==='sim'){const d=new Date();st.s.push({d:`${d.getDate()}/${d.getMonth()+1}`,p});}
+  save();
+  const wrong=S.L.map((x,i)=>({x,k:S.ans[i]})).filter(w=>w.k!==w.x.a);
+  el.innerHTML=`<div class="big">${p}%</div><h2 style="margin-top:10px">${ok} de ${n} correctas en ${mmss(Math.min(secs,S.lim||secs))}</h2>
+  <div class="res">${Object.keys(by).map(id=>{const r=by[id],q=Math.round(r.ok/r.n*100);return `<div><span>${nm(id)}</span><div class="bar"><i style="width:${q}%"></i></div><span>${r.ok}/${r.n}</span></div>`}).join('')}</div>
+  <div class="row"><button class="btn" id="again">${S.mode==='sim'?'Otro simulacro':'Otras 10'}</button><button class="btn sec" id="hm">Inicio</button></div>
+  ${S.mode==='sim'&&wrong.length?`<h2 style="margin-top:28px;font-size:22px">Lo que fallaste o saltaste</h2>${wrong.map(w=>`<div class="rev"><span class="tag">${nm(w.x.ar)}</span><div class="q" style="margin-top:10px">${w.x.q.startsWith('<')?w.x.q:`<p>${w.x.q}</p>`}</div><p style="margin:0">Respuesta correcta: ${'ABCD'[w.x.a]}${w.x.pic?'':`, ${w.x.o[w.x.a]}`}${w.k<0||w.k===undefined?' (no respondiste)':`. Marcaste ${'ABCD'[w.k]}`}.</p>${w.x.pic?`<div class="seq" style="margin-top:8px">${w.x.o[w.x.a]}</div>`:''}<p class="small" style="font-size:15px">${w.x.e}</p></div>`).join('')}`:''}`;
+  const ar=S.L[0].ar,m=S.mode;
+  document.getElementById('again').onclick=()=>begin(m,ar);
+  document.getElementById('hm').onclick=home;
+}
+document.addEventListener('keydown',e=>{if(!S||!/^[1-4]$/.test(e.key))return;const b=el.querySelector(`.opt[data-k="${+e.key-1}"]`);if(b&&!b.disabled)b.click()});
+home();
+}
+</script>
+</body>
+</html>

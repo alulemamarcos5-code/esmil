@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Entreno ESMIL</title>
+<meta name="claude:search" content="Página de entrenamiento para el celular: muestra la sesión del día de un plan de preparación física, con series para marcar, cronómetro de descanso y registro de repeticiones, dolor y pulso. Permite moverse entre días y copiar un resumen de la semana. Parecida a una app de rutina de gimnasio o un diario de entrenamiento.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--band:#0b1f4b;--panel:light-dark(#ffffff,#0f1d42);--ink:light-dark(#14182a,#e8ecf6);--mute:light-dark(#566079,#9ba7c4);--line:light-dark(#d9dfeb,#22305a);--acc:#e0115f;--ok:#14866d;--okbg:light-dark(#e3f4ef,#0d3a31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+.band{background:var(--band);color:#fff;padding:18px max(4vw,16px) 64px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nav button{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:22px;cursor:pointer}
+.nav .mid{text-align:center;flex:1}
+.nav .d{font-size:14px;color:#c4cfea}
+.band h1{font-size:clamp(28px,7vw,40px);font-weight:800;margin-top:12px}
+.band .loc{display:inline-block;margin-top:8px;background:var(--acc);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:600}
+.band .goal{margin:8px 0 0;color:#c4cfea;font-size:15px}
+main{max-width:640px;margin:-44px auto 0;padding:0 max(3vw,12px)}
+.card{background:var(--panel);border-radius:14px;box-shadow:0 12px 30px rgba(11,31,75,.16);padding:16px;margin-bottom:12px}
+.ex h3{font-size:19px}.ex .rx{color:var(--acc);font-weight:600;margin:2px 0 6px}.ex .how{font-size:14px;color:var(--mute);margin:0 0 10px}
+.sets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.set{min-width:48px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:600 15px "Red Hat Text",sans-serif;cursor:pointer}
+.set.on{background:var(--ok);border-color:var(--ok);color:#fff}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input,textarea{width:100%;font:16px "Red Hat Text",sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.rest{text-align:center;padding:24px 16px}.rest h2{font-size:26px}.rest p{color:var(--mute)}
+.timer{position:fixed;left:0;right:0;bottom:0;background:var(--band);color:#fff;padding:10px max(3vw,12px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap}
+.timer .t{font:700 30px "Red Hat Mono",monospace;min-width:92px;text-align:center}
+.timer .t.go{color:#ff6b9d}
+.timer button{height:44px;padding:0 14px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:600 15px "Red Hat Text",sans-serif;cursor:pointer}
+.timer button.p{background:var(--acc);border-color:var(--acc)}
+@media(max-width:460px){.timer{gap:6px;flex-wrap:nowrap}.timer .small{display:none}.timer .t{font-size:24px;min-width:70px}.timer button{padding:0 10px;font-size:14px}}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:600 16px "Red Hat Text",sans-serif;cursor:pointer;width:100%}
+.links a{display:block;color:var(--ink);padding:10px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:600}
+.links a span{display:block;font-weight:400;font-size:14px;color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+#out{margin-top:10px;display:none}
+.alert{border-left:4px solid var(--acc);padding-left:12px}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="nav"><button id="prev" aria-label="Día anterior">‹</button><div class="mid"><div id="dt" class="d"></div><div id="wk" class="d"></div></div><button id="next" aria-label="Día siguiente">›</button></div>
+  <h1 id="ti">Entreno</h1>
+  <span class="loc" id="lo"></span>
+  <p class="goal" id="go"></p>
+</header>
+<main>
+  <div id="day"></div>
+  <section class="card">
+    <h3 style="font-size:18px;margin-bottom:8px">Registro del día</h3>
+    <div class="two"><div><label for="pain">Dolor de tibia o rodilla (0 a 10)</label><input id="pain" type="number" min="0" max="10" inputmode="numeric"></div><div><label for="hr">Pulso promedio</label><input id="hr" type="number" inputmode="numeric"></div></div>
+    <div style="margin-top:10px"><label for="nt">Notas: cómo te sentiste, tiempos, lo que no salió</label><textarea id="nt"></textarea></div>
+    <p class="small alert">Dolor de 0 a 3 sigues. De 4 a 5, mitad de carga y sin saltos esa semana. Más de 5 o si duele al caminar, paras y vas al fisioterapeuta.</p>
+  </section>
+  <section class="card">
+    <button class="btn" id="cp">Copiar resumen de la semana para Claude</button>
+    <textarea id="out" readonly aria-label="Resumen de la semana"></textarea>
+    <p class="small">Pégalo en el chat con Claude para ajustar el plan. Lo que anotas se guarda solo en este celular.</p>
+  </section>
+  
+</main>
+<div class="timer"><span class="small" style="color:#c4cfea">Descanso</span><span class="t" id="tm">0:00</span><button class="p" data-s="60">60 s</button><button class="p" data-s="90">90 s</button><button data-s="120">2 min</button><button id="stop">Parar</button></div>
+<script>
+{
+const START=new Date(2026,11,14),END=new Date(2027,0,10);
+const DN=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const MN=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const key=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const SK='entreno-esmil-v1';let db={};try{db=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(db))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=new Date();cur.setHours(0,0,0,0);if(cur<START)cur=new Date(START);
+const GTG={n:'Dominadas sueltas',rx:'4 o 5 series de 1 o 2 a lo largo del día',how:'Con horas de separación entre series y nunca al fallo. Cada vez que pases por la barra.',s:5};
+function plan(d){
+  const w=Math.floor((d-START)/864e5/7)+1,wd=d.getDay();
+  if(d<START||d>END)return{t:'Fuera de la fase F0',l:'',g:'Esta página cubre la F0, del 14 de diciembre al 10 de enero. Pídele a Claude la página de la F1.',ex:[],w};
+  const W={w};
+  if(wd===1)return{...W,t:'Fuerza A',l:'Casa',g:'Tren superior y plancha. Calienta 5 a 8 min: trote en el sitio, círculos de brazos, 10 flexiones suaves y 20 s colgado.',ex:[
+    {n:'Flexiones',rx:`4 x ${14+w}`,how:'Cuerpo recto, pecho cerca del piso. Descanso de 60 a 90 s.',s:4},
+    {n:'Plancha sobre antebrazos',rx:`4 x ${40+5*w} s`,how:'Como en la prueba: cadera alineada, sin dejar caer la espalda.',s:4},
+    {n:'Dominadas',rx:'5 x las que salgan limpias, más 3 negativas de 5 s',how:'En las negativas subes como puedas y bajas contando 5. Anota cuántas sacas por serie.',s:8},
+    {n:'Fondos en la barra',rx:'3 x 8 a 10',how:'Baja hasta que el codo quede a 90 grados.',s:3},
+    {n:'Elevación de rodillas colgado',rx:'3 x 8 a 10',how:'Sin balancearte. Al final estira pecho, hombros y espalda 5 min.',s:3}]};
+  if(wd===2)return{...W,t:'Cuestas cortas',l:'Casa',g:'10 min de trote suave hasta la subida antes de empezar y 5 min suaves al final.',ex:[
+    {n:'Subidas',rx:`${[4,5,6,6][w-1]} x 20 a 30 s`,how:'Fuerte pero sin ir a fondo. Pasos cortos y rápidos, brazos activos. Bajas caminando.',s:[4,5,6,6][w-1]},GTG]};
+  if(wd===3)return{...W,t:'Rodaje suave',l:'Casa',g:'Pulso bajo 150. Si en la subida pasa de 150, caminas hasta que baje. Pasos cortos.',ex:[
+    {n:'Trote suave',rx:`${[20,22,25,25][w-1]} min`,how:'Debes poder hablar mientras corres. Anota el pulso promedio abajo.',s:1},GTG]};
+  if(wd===4)return{...W,t:'Fuerza B',l:'Casa',g:'Piernas, pantorrilla y tibia. Todavía sin saltos: la pliometría entra en la semana 5 si la tibia no duele.',ex:[
+    {n:'Sentadilla búlgara',rx:'3 x 10 por pierna',how:'Pie de atrás sobre una silla o grada, bajas recto.',s:3},
+    {n:'Step up en una grada alta',rx:'3 x 10 por pierna',how:'Subes empujando con la pierna de arriba, sin impulsarte con la de abajo.',s:3},
+    {n:'Puente de glúteo a una pierna',rx:'3 x 12',how:'Aprieta arriba un segundo.',s:3},
+    {n:'Talones a una pierna',rx:'3 x 15, rodilla recta y doblada',how:'En el borde de una grada, sube y baja lento.',s:3},
+    {n:'Tibialis raise contra la pared',rx:'3 x 20',how:'Espalda en la pared, talones adelante, levanta las puntas de los pies. Protege la tibia.',s:3},GTG]};
+  if(wd===5)return{...W,t:'Descanso',l:'',g:'Hoy no entrenas. Duerme bien y come proteína. Solo las dominadas sueltas si quieres.',ex:[GTG]};
+  if(wd===6)return{...W,t:w===1?'Test de 2 millas y piscina':'Pista y piscina',l:'Fundeporte',g:w===1?'Hoy mides tu punto de partida. 2 millas son 8 vueltas a la pista de 400 m más 19 m. Calienta 10 min trotando suave.':'Calienta 10 min trotando suave antes de los 200 m.',ex:[
+    w===1?{n:'Test de 2 millas',rx:'8 vueltas + 19 m a tu mejor ritmo parejo',how:'Sal controlado, no a fondo. Anota el tiempo total y el de cada vuelta si puedes. Es tu punto cero, no una prueba.',s:1}
+         :{n:'200 m rápidos y cómodos',rx:'6 x 200 m con 2 min caminando',how:'Rápido pero relajado, todas las repeticiones al mismo tiempo.',s:6},
+    {n:'Natación',rx:'300 a 400 m con todo el descanso que necesites',how:'Patada con tabla y respiración cada 3 brazadas. Meta de la fase: 100 m seguidos sin angustia.',s:4},
+    {n:'Saltos desde el borde',rx:'10 saltos',how:'De pie, brazos cruzados al pecho, mirada al frente, piernas juntas. Quédate unos segundos abajo antes de subir.',s:10}]};
+  return{...W,t:'Rodaje largo',l:'Plano',g:'En plano, sin parar aunque sea despacio. Pulso bajo 150.',ex:[
+    {n:'Rodaje',rx:`${['3','3','3,5','4'][w-1]} km sin parar`,how:'Si te cansas, bajas el ritmo pero no te detienes.',s:1}]};
+}
+const elT=document.getElementById('ti'),elD=document.getElementById('day');
+function rec(){const k=key(cur);return db[k]=db[k]||{s:{},r:{},pain:'',hr:'',nt:''}}
+function render(){
+  const p=plan(cur),r=db[key(cur)]||{s:{},r:{}};
+  document.getElementById('dt').textContent=`${DN[cur.getDay()]} ${cur.getDate()} ${MN[cur.getMonth()]}`;
+  document.getElementById('wk').textContent=p.ex.length||p.t==='Descanso'?`Fase F0 · semana ${p.w}`:'';
+  elT.textContent=p.t;const lo=document.getElementById('lo');lo.textContent=p.l;lo.hidden=!p.l;
+  document.getElementById('go').textContent=p.g;
+  elD.innerHTML=p.ex.map((x,i)=>`<section class="card ex"><h3>${esc(x.n)}</h3><div class="rx">${esc(x.rx)}</div><p class="how">${esc(x.how)}</p>
+   <div class="sets">${Array.from({length:x.s},(_,j)=>`<button class="set${r.s&&r.s[i+'-'+j]?' on':''}" data-i="${i}" data-j="${j}" aria-label="Serie ${j+1}">${j+1}</button>`).join('')}</div>
+   <label for="r${i}">Lo que hiciste (reps o tiempos)</label><input id="r${i}" data-r="${i}" value="${esc(r.r&&r.r[i])}" placeholder="ej. 15, 15, 13, 12"></section>`).join('');
+  for(const id of['pain','hr','nt'])document.getElementById(id).value=(db[key(cur)]||{})[id]||'';
+  elD.querySelectorAll('.set').forEach(b=>b.onclick=()=>{const R=rec(),k=b.dataset.i+'-'+b.dataset.j;R.s[k]=!R.s[k];b.classList.toggle('on',R.s[k]);save();if(R.s[k])startT(90)});
+  elD.querySelectorAll('[data-r]').forEach(inp=>inp.oninput=()=>{rec().r[inp.dataset.r]=inp.value;save()});
+}
+for(const id of['pain','hr','nt'])document.getElementById(id).oninput=e=>{rec()[id]=e.target.value;save()};
+document.getElementById('prev').onclick=()=>{cur.setDate(cur.getDate()-1);render()};
+document.getElementById('next').onclick=()=>{cur.setDate(cur.getDate()+1);render()};
+let end=0,iv=null;const tm=document.getElementById('tm');
+function tick(){const s=Math.max(0,Math.ceil((end-Date.now())/1000));tm.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;tm.classList.toggle('go',s===0&&end>0);if(s===0){clearInterval(iv);if(end){try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}end=0}}}
+function startT(s){end=Date.now()+s*1000;clearInterval(iv);iv=setInterval(tick,250);tick()}
+document.querySelectorAll('.timer [data-s]').forEach(b=>b.onclick=()=>startT(+b.dataset.s));
+document.getElementById('stop').onclick=()=>{end=0;clearInterval(iv);tm.textContent='0:00';tm.classList.remove('go')};
+document.getElementById('cp').onclick=async()=>{
+  const mon=new Date(cur);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));const L=[];
+  for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);const p=plan(d),r=db[key(d)];if(!r)continue;
+    const lines=p.ex.map((x,j)=>{const n=Object.keys(r.s||{}).filter(k=>k.startsWith(j+'-')&&r.s[k]).length;return (r.r&&r.r[j])||n?`  ${x.n}: ${r.r&&r.r[j]?r.r[j]:''}${n?` (${n}/${x.s} series)`:''}`:''}).filter(Boolean);
+    L.push(`${DN[d.getDay()]} ${d.getDate()} ${MN[d.getMonth()]} · ${p.t}`,...lines);if(r.pain)L.push(`  Dolor: ${r.pain}/10`);if(r.hr)L.push(`  Pulso: ${r.hr}`);if(r.nt)L.push(`  Notas: ${r.nt}`)}
+  const txt=L.length?`Mi semana de entreno (F0):\n${L.join('\n')}`:'Todavía no hay nada anotado esta semana.';
+  const o=document.getElementById('out');o.value=txt;o.style.display='block';
+  try{await navigator.clipboard.writeText(txt);document.getElementById('cp').textContent='Copiado'}catch(e){o.select();document.getElementById('cp').textContent='Copia el texto de abajo'}
+};
+render();
+}
+</script>
+</body>
+</html>
