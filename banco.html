@@ -145,7 +145,7 @@ function home(msg){
   document.getElementById("tp").onchange=e=>topic=e.target.value;
   document.getElementById("bAll").onclick=()=>start("all");
   document.getElementById("bErr").onclick=()=>start("err");
-  document.getElementById("bReset").onclick=()=>{st.res={};save();stats();home("Avance borrado.")};
+  document.getElementById("bReset").onclick=()=>{st.res={};st.sum={};save();stats();home("Avance borrado.")};
 }
 function show(){
   const n=order[i],x=Q[n];
@@ -167,7 +167,11 @@ function answer(k){
   const n=order[i],x=Q[n],good=k===x.a;
   if(i===0)run={ok:0,n:0,bad:[]};
   run.n++;if(good)run.ok++;else run.bad.push({n,k});
-  st.res[n]=good;save();stats();
+  st.res[n]=good;
+  /* resumen por subtema y por día, para la pestaña Progreso */
+  st.d=st.d||{};const dk=new Date().toISOString().slice(0,10),dd=st.d[dk]=st.d[dk]||{ok:0,n:0};dd.n++;if(good)dd.ok++;
+  st.sum={};Q.forEach((q,j)=>{const r=st.sum[q.t]=st.sum[q.t]||[0,0,0];r[2]++;if(j in st.res){r[1]++;if(st.res[j])r[0]++}});
+  save();stats();
   el.querySelectorAll(".opt").forEach(b=>{const j=+b.dataset.k;b.disabled=true;if(j===x.a)b.classList.add("ok");else if(j===k)b.classList.add("bad")});
   document.getElementById("res").textContent=good?"Correcto":"Incorrecto";
   document.getElementById("body").innerHTML=good?`<p style="margin:0">${esc(x.e)}</p>`:

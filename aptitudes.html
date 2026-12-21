@@ -127,7 +127,9 @@ function frac(){
   const L=b*d/gcd(b,d),rn=L-a*L/b-c*L/d,k=R(5,30),S=L*k,rem=rn*k;
   return N(`Gasto ${a}/${b} de mi sueldo en arriendo y ${c}/${d} en comida. Si me quedan ${rem} dólares, ¿cuánto gano?`,S,[[Math.round(rem*L/(L-rn)),`Repartiste lo que queda como si fuera la parte que gastas (${L-rn}/${L}). Lo que queda es ${rn}/${L} del sueldo.`],[S-L,`Comprueba: si ganara ${S-L}, le quedaría ${f((S-L)*rn/L)}, no ${rem}.`],[rem*2,`Duplicaste lo que queda, pero lo que queda no es la mitad del sueldo: es ${rn}/${L}.`]],`Gasto ${a}/${b} + ${c}/${d} = ${L-rn}/${L}, así que me queda ${rn}/${L}. Si ${rn}/${L} son ${rem}, el sueldo es ${rem} ÷ ${rn} × ${L} = ${S}.`);
 }
-const genNum=()=>P([serie,serie,porc,regla,ecu,vel,edad,frac])();
+/* T etiqueta cada pregunta con su tipo, para que la pestaña Progreso diga qué mejorar */
+const T=(ty,fn)=>()=>({...fn(),ty});
+const genNum=()=>P([T('Series numéricas',serie),T('Series numéricas',serie),T('Porcentajes',porc),T('Regla de tres',regla),T('Ecuaciones',ecu),T('Velocidad',vel),T('Edades',edad),T('Fracciones',frac)])();
 
 /* BANCOS FIJOS: la primera opción es la correcta. VW y MW explican por qué cada opción incorrecta está mal, en el mismo orden. */
 const VW=[
@@ -244,7 +246,8 @@ const MEC=[
 ];
 function deck(bank,mk){let d=[];return()=>{if(!d.length)d=sh(bank);return mk(d.pop())}}
 VERBAL.forEach((x,i)=>x.push(VW[i]));MEC.forEach((x,i)=>x.push(MW2[i]));
-const genVerbal=deck(VERBAL,x=>({q:x[0],...opts(x[1],x.slice(2,5),x[6]),e:x[5]}));
+const vty=q=>/^Sinónimo/.test(q)?'Sinónimos':/^Antónimo/.test(q)?'Antónimos':/ es a /.test(q)?'Analogías':/^Completa/.test(q)?'Oraciones incompletas':'Término excluido';
+const genVerbal=deck(VERBAL,x=>({ty:vty(x[0]),q:x[0],...opts(x[1],x.slice(2,5),x[6]),e:x[5]}));
 function ortoWhy(ok,bad){
   const a=ok.normalize('NFD'),b=bad.normalize('NFD');
   if(a.replace(/\u0301/g,'')===b.replace(/\u0301/g,''))return `La tilde está mal puesta. Se escribe «${ok}».`;
@@ -255,7 +258,7 @@ function ortoWhy(ok,bad){
   if(!w)return `Le falta la «${o}». Se escribe «${ok}».`;
   if(!o)return `Le sobra la «${w}». Se escribe «${ok}».`;
   return `Lleva «${o}» donde escribiste «${w}». Se escribe «${ok}».`;}
-const genOrto=deck(ORTO,x=>({q:'¿Cuál palabra está bien escrita?',...opts(x[0],x.slice(1),x.slice(1).map(b=>ortoWhy(x[0],b))),e:`Se escribe ${x[0]}.`}));
+const genOrto=deck(ORTO,x=>({ty:'Ortografía',q:'¿Cuál palabra está bien escrita?',...opts(x[0],x.slice(1),x.slice(1).map(b=>ortoWhy(x[0],b))),e:`Se escribe ${x[0]}.`}));
 const bankMec=deck(MEC,x=>({q:x[0],...opts(x[1],x.slice(2,5),x[6]),e:x[5]}));
 
 /* ABSTRACTO */
@@ -306,7 +309,7 @@ function genCubes(){
   const hs=h.flat().filter(Boolean);
   return{q:`<p>¿Cuántos cubos hay en total? Todas las pilas están apoyadas en el piso y no hay huecos.</p><div class="seq"><svg class="cube" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${hh.toFixed(1)}" aria-hidden="true">${pl.join('')}</svg></div>`,...(()=>{const{s}=nd(t,[t-1,t+1,t+2,t-2]);return opts(String(t),s.map(String),s.map(v=>{const d=v-t;return d<0?`Te falta${d<-1?'n':''} ${-d} cubo${d<-1?'s':''}. Lo común es olvidar los cubos que quedan escondidos debajo de las pilas altas: cada pila llega hasta el piso.`:`Contaste ${d} cubo${d>1?'s':''} de más. Cuenta solo la cara de arriba de cada pila y multiplícala por su altura; las caras de los lados no son cubos nuevos.`}))})(),e:`Cuenta pila por pila, mirando la cara de arriba de cada una y su altura: ${hs.join(' + ')} = ${t}.`};
 }
-const genEsp=()=>R(0,1)?genPoly():genCubes();
+const genEsp=()=>R(0,1)?T('Figuras giradas o en espejo',genPoly)():T('Conteo de cubos',genCubes)();
 
 /* MECÁNICO */
 function gears(){
@@ -325,7 +328,7 @@ function lever(){let W,d1,d2,F;do{W=P([20,30,40,60,80,100,120]);d1=P([0.5,1,1.5,
   return N(`<p>Una carga de ${W} kg está a ${f(d1)} m del punto de apoyo. ¿Qué fuerza, en kg, hay que hacer en el otro extremo, a ${f(d2)} m del apoyo, para equilibrarla?</p><div class="seq">${svg}</div>`,F,[[W*d2/d1,`Invertiste las distancias. La fuerza se multiplica por su propio brazo: ${W} × ${f(d1)} = F × ${f(d2)}.`],[W,`Esa es la carga. Como la fuerza está más lejos del apoyo, se necesita menos de ${W} kg.`],[F*2,`Es el doble de lo necesario: F × ${f(d2)} tiene que dar ${f(W*d1)}, y ${f(F*2)} × ${f(d2)} da ${f(F*2*d2)}.`]],`Los momentos se igualan: ${W} × ${f(d1)} = F × ${f(d2)}, así que F = ${f(F)} kg. Más brazo, menos fuerza.`)}
 function pulley(){let W,k;do{W=P([60,80,120,180,240]);k=P([2,3,4,6])}while(W%k);const ans=W/k;
   return N(`Un polipasto tiene ${k} tramos de cuerda que sostienen una carga de ${W} kg. Sin contar el roce ni el peso de las poleas, ¿qué fuerza hace falta para sostenerla?`,ans,[[W,`Esa es la carga completa. Con ${k} tramos de cuerda el peso se reparte y cada tramo sostiene menos.`],[ans*2,`Repartiste para ${k/2} tramos; son ${k}: ${W} ÷ ${k}.`],[W-ans,`Restaste en vez de dividir. La carga se reparte por igual entre los ${k} tramos.`]],`La carga se reparte entre los ${k} tramos: ${W} ÷ ${k} = ${ans} kg.`)}
-const genMec=()=>P([gears,gears,speed,lever,pulley,bankMec,bankMec,bankMec])();
+const genMec=()=>P([T('Engranajes: sentido',gears),T('Engranajes: sentido',gears),T('Engranajes: velocidad',speed),T('Palancas',lever),T('Poleas',pulley),T('Principios físicos',bankMec),T('Principios físicos',bankMec),T('Principios físicos',bankMec)])();
 
 /* ATENCIÓN */
 const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -335,12 +338,12 @@ function cmp(){const s=Array.from({length:10},()=>P([...CH]));s.splice(5,0,'-');
 function cnt(){const g=P([['b','d','p','q'],['6','9','8','0'],['E','F','P','R'],['m','n','u','w']]),tg=P(g),s=Array.from({length:30},()=>P(g)),n=s.filter(c=>c===tg).length;
   const show=s.map((c,i)=>c+((i+1)%5?'':' ')).join('');
   return N(`<p>¿Cuántas veces aparece ${tg}?</p><div class="code">${show}</div>`,n,[[n+1,`Contaste una de más: quizá tomaste alguna ${g.filter(c=>c!==tg).join(', ')} como si fuera ${tg}, o contaste una dos veces.`],[n-1,`Se te pasó una. Cuenta bloque por bloque y anota cada subtotal.`],[n+2,`Contaste dos de más: confundiste ${tg} con letras parecidas (${g.filter(c=>c!==tg).join(', ')}).`]],`Aparece ${n} veces. Cuenta por bloques de 5 y suma.`)}
-const genAte=()=>R(0,1)?cmp():cnt();
+const genAte=()=>R(0,1)?T('Comparar códigos',cmp)():T('Contar símbolos',cnt)();
 
 const AREAS=[
 {id:'num',n:'Numérico',d:'Series, porcentajes, regla de tres, ecuaciones, velocidad, edades y fracciones.',g:genNum},
 {id:'ver',n:'Verbal',d:'Sinónimos, antónimos, analogías, oraciones incompletas y término excluido.',g:genVerbal},
-{id:'abs',n:'Abstracto',d:'Series de figuras: giros, cantidades y sombreados que cambian con una regla.',g:genAbs},
+{id:'abs',n:'Abstracto',d:'Series de figuras: giros, cantidades y sombreados que cambian con una regla.',g:T('Series de figuras',genAbs)},
 {id:'esp',n:'Espacial',d:'Figuras giradas frente a figuras en espejo, y conteo de cubos.',g:genEsp},
 {id:'mec',n:'Mecánico',d:'Engranajes, palancas, poleas, presión y principios físicos básicos.',g:genMec},
 {id:'ate',n:'Atención',d:'Comparar códigos y contar símbolos parecidos contra el reloj.',g:genAte},
@@ -410,6 +413,9 @@ function end(){
   const by={};S.L.forEach((x,i)=>{const r=by[x.ar]=by[x.ar]||{ok:0,n:0};r.n++;if(S.ans[i]===x.a)r.ok++});
   for(const id in by){const r=st.a[id]=st.a[id]||{ok:0,n:0};r.ok+=by[id].ok;r.n+=by[id].n}
   const ok=Object.values(by).reduce((a,r)=>a+r.ok,0),n=S.L.length,p=Math.round(ok/n*100),secs=Math.floor((Date.now()-S.t0)/1000);
+  /* detalle por tipo (st.t) y por día (st.d) */
+  st.t=st.t||{};st.d=st.d||{};const dk=new Date().toISOString().slice(0,10),dd=st.d[dk]=st.d[dk]||{ok:0,n:0};
+  S.L.forEach((x,i)=>{const k=x.ar+'|'+(x.ty||nm(x.ar)),r=st.t[k]=st.t[k]||{ok:0,n:0};r.n++;dd.n++;if(S.ans[i]===x.a){r.ok++;dd.ok++}});
   if(S.mode==='sim'){const d=new Date();st.s.push({d:`${d.getDate()}/${d.getMonth()+1}`,p});}
   save();
   const wrong=S.L.map((x,i)=>({x,k:S.ans[i]})).filter(w=>w.k!==w.x.a);

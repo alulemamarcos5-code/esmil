@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mi progreso ESMIL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--band:#0b1f4b;--panel:light-dark(#ffffff,#0f1d42);--ink:light-dark(#14182a,#e8ecf6);--mute:light-dark(#566079,#9ba7c4);--line:light-dark(#d9dfeb,#22305a);--acc:#e0115f;--ok:light-dark(#1b7f3b,#4cc27a);--mid:light-dark(#b26b00,#f0b44c)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.15;margin:0}
+.band{background:var(--band);color:#fff;padding:20px max(4vw,16px) 56px}
+.band h1{font-size:clamp(28px,7vw,40px);font-weight:800}
+.band p{margin:8px 0 0;color:#c4cfea}
+main{max-width:720px;margin:-36px auto 30px;padding:0 max(3vw,12px)}
+.card{background:var(--panel);border-radius:14px;box-shadow:0 12px 30px rgba(11,31,75,.16);padding:16px;margin-bottom:12px}
+.card h2{font-size:21px;margin-bottom:10px}
+.card h3{font-size:16px;margin:14px 0 4px;color:var(--mute)}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.kpi b{display:block;font:800 28px "Red Hat Display",sans-serif}
+.kpi span{font-size:13px;color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 92px 46px;gap:8px;align-items:center;margin:7px 0;font-size:15px}
+.tr{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.tr i{display:block;height:100%;border-radius:6px}
+.row .p{text-align:right;font-weight:600}
+.n{font-size:12px;color:var(--mute)}
+.weak{border-left:4px solid var(--acc);padding:8px 12px;margin:8px 0;background:var(--bg);border-radius:0 10px 10px 0}
+.weak b{display:block}
+.hist{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:8px;border-bottom:1px solid var(--line)}
+.hist div{flex:1;max-width:40px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mute)}
+.hist i{display:block;width:100%;border-radius:5px 5px 0 0;background:var(--acc)}
+.small{font-size:14px;color:var(--mute)}
+.btn{min-height:46px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:600 15px "Red Hat Text",sans-serif;padding:0 16px;cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+textarea{width:100%;min-height:90px;margin-top:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:13px ui-monospace,monospace;padding:10px}
+.msg{margin-top:8px;font-weight:600;color:var(--ok)}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Mi progreso</h1>
+  <p>Qué tan bien vas en cada tema y qué te toca reforzar. Se actualiza solo cada vez que practicas.</p>
+</header>
+<main id="app"></main>
+<script>
+{
+const KA='aptitudes-v1',KB='losncp-quiz-v2',KE='entreno-esmil-v1',KEYS=[KA,KB,KE];
+const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return{}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AN={num:'Numérico',ver:'Verbal',abs:'Abstracto',esp:'Espacial',mec:'Mecánico',ate:'Atención',ort:'Ortografía'};
+const pq=n=>`${n} pregunta${n===1?'':'s'}`;
+const pc=(ok,n)=>n?Math.round(ok/n*100):0;
+const col=p=>p>=80?'var(--ok)':p>=60?'var(--mid)':'var(--acc)';
+const bar=(name,ok,n,sub)=>{const p=pc(ok,n);return `<div class="row"><span>${esc(name)}${sub?`<br><span class="n">${esc(sub)}</span>`:''}</span><div class="tr"><i style="width:${p}%;background:${col(p)}"></i></div><span class="p">${n?p+'%':'–'}</span></div>`};
+const TIP={
+ 'Series numéricas':'Antes de responder, escribe la diferencia entre cada par de números. Si no es fija, mira si crece o si se multiplica.',
+ 'Porcentajes':'El p % de algo es multiplicar por p y dividir para 100. En descuentos, resta al final.',
+ 'Regla de tres':'Pregúntate si es directa o inversa: más obreros, menos días, es inversa.',
+ 'Ecuaciones':'Lo que suma pasa restando y lo que multiplica pasa dividiendo. Comprueba reemplazando.',
+ 'Velocidad':'Pasa primero todo el tiempo a horas, minutos incluidos.',
+ 'Edades':'Plantea la ecuación con x y comprueba con los números de la pregunta.',
+ 'Fracciones':'Suma lo que gastas, réstalo de 1 y divide lo que queda para esa fracción.',
+ 'Sinónimos':'Repasa vocabulario: cuidado con palabras que solo suenan parecido.',
+ 'Antónimos':'Primero di qué significa la palabra; después busca su contrario, no un sinónimo.',
+ 'Analogías':'Pon en palabras la relación del primer par (lugar, función, herramienta) y aplícala igual.',
+ 'Oraciones incompletas':'Lee la oración completa con cada opción y busca palabras clave como «a pesar de».',
+ 'Término excluido':'Busca qué tienen en común tres de las palabras; la que sobra es la respuesta.',
+ 'Ortografía':'Fíjate en h, b/v, s/c/x y tildes. Repasa las palabras que fallaste.',
+ 'Series de figuras':'Mira un elemento a la vez: la flecha, los puntos y el fondo, por separado.',
+ 'Figuras giradas o en espejo':'Gira la figura en tu cabeza sin voltearla; si hace falta darle la vuelta, es espejo.',
+ 'Conteo de cubos':'Cuenta pila por pila, sumando la altura de cada una; no olvides los cubos escondidos.',
+ 'Engranajes: sentido':'Cada engranaje gira al revés del anterior: impares como el 1, pares al contrario.',
+ 'Engranajes: velocidad':'Dientes × vueltas se conserva: el de más dientes gira más lento.',
+ 'Palancas':'Carga × su distancia = fuerza × su distancia.',
+ 'Poleas':'La carga se reparte entre los tramos de cuerda que la sostienen.',
+ 'Principios físicos':'Repasa presión, palancas, poleas y dilatación con las explicaciones de cada error.',
+ 'Comparar códigos':'Compara en bloques de 3 o 4 caracteres, sin adivinar.',
+ 'Contar símbolos':'Cuenta por bloques de 5 y anota cada subtotal.'};
+
+function render(msg){
+  const A=get(KA),B=get(KB),E=get(KE);
+  A.a=A.a||{};A.s=A.s||[];A.t=A.t||{};A.d=A.d||{};B.res=B.res||{};B.sum=B.sum||{};B.d=B.d||{};
+  const aN=Object.values(A.a).reduce((s,r)=>s+r.n,0),aOk=Object.values(A.a).reduce((s,r)=>s+r.ok,0);
+  const bIds=Object.keys(B.res),bOk=bIds.filter(k=>B.res[k]).length;
+  const eDays=Object.keys(E).filter(k=>{const r=E[k];return r&&(Object.values(r.s||{}).some(Boolean)||Object.values(r.r||{}).some(Boolean))}).length;
+
+  // puntos débiles: tipos de aptitudes y subtemas con al menos 3 respondidas
+  const weak=[];
+  for(const k in A.t){const[ar,ty]=k.split('|'),r=A.t[k];if(r.n>=3)weak.push({n:ty,where:AN[ar]||ar,p:pc(r.ok,r.n),c:r.n,tip:TIP[ty]})}
+  if(bIds.length)for(const t in B.sum){const[ok,d]=B.sum[t];if(d>=2)weak.push({n:t,where:'Académico',p:pc(ok,d),c:d,tip:'Usa «Repasar mis errores» en este subtema y lee el artículo de la ley de cada pregunta.'})}
+  weak.sort((a,b)=>a.p-b.p||b.c-a.c);
+  const bad=weak.filter(w=>w.p<70).slice(0,5);
+
+  // días
+  const days={};for(const[k,r]of Object.entries(A.d)){const x=days[k]=days[k]||{ok:0,n:0};x.ok+=r.ok;x.n+=r.n}
+  for(const[k,r]of Object.entries(B.d)){const x=days[k]=days[k]||{ok:0,n:0};x.ok+=r.ok;x.n+=r.n}
+  const dl=Object.keys(days).sort().slice(-14);
+  const maxN=Math.max(1,...dl.map(k=>days[k].n));
+
+  let h=`<section class="card"><div class="kpi"><div><b>${aN+bIds.length}</b><span>preguntas respondidas</span></div><div><b>${aN+bIds.length?pc(aOk+bOk,aN+bIds.length)+'%':'–'}</b><span>aciertos en total</span></div><div><b>${eDays}</b><span>días de entreno anotados</span></div></div></section>`;
+
+  h+=`<section class="card"><h2>Lo que debes mejorar</h2>${
+    bad.length?bad.map(w=>`<div class="weak"><b>${esc(w.n)} · ${w.p}%</b><span class="n">${esc(w.where)}, ${pq(w.c)}</span><p style="margin:4px 0 0">${esc(w.tip||'')}</p></div>`).join('')
+    :`<p class="small">${weak.length?'Vas bien: ningún tema está por debajo del 70 %. Sigue con simulacros completos.':'Todavía no hay datos. Haz unas prácticas en Aptitudes y en Académico y aquí te digo qué reforzar.'}</p>`}</section>`;
+
+  h+=`<section class="card"><h2>Aptitudes</h2>${Object.keys(AN).map(id=>{const r=A.a[id]||{ok:0,n:0};return bar(AN[id],r.ok,r.n,r.n?pq(r.n):'sin practicar')}).join('')}`;
+  const tk=Object.keys(A.t).sort((a,b)=>pc(A.t[a].ok,A.t[a].n)-pc(A.t[b].ok,A.t[b].n));
+  if(tk.length)h+=`<h3>Por tipo de pregunta</h3>`+tk.map(k=>{const[ar,ty]=k.split('|'),r=A.t[k];return bar(ty,r.ok,r.n,`${AN[ar]||ar} · ${pq(r.n)}`)}).join('');
+  if(A.s.length)h+=`<h3>Simulacros completos</h3><div class="hist">${A.s.slice(-12).map(x=>`<div><span>${x.p}%</span><i style="height:${Math.max(4,x.p)}%"></i><span>${esc(x.d)}</span></div>`).join('')}</div>`;
+  h+=`</section>`;
+
+  const bt=Object.keys(B.sum);
+  h+=`<section class="card"><h2>Académico: contratación pública</h2>${bIds.length&&bt.length?bt.map(t=>{const[ok,d,tot]=B.sum[t];return bar(t,ok,d,`${d} de ${tot} respondidas`)}).join(''):`<p class="small">${bIds.length?'Responde una pregunta más y aparece el detalle por subtema.':'Todavía no has respondido preguntas.'}</p>`}</section>`;
+
+  if(dl.length)h+=`<section class="card"><h2>Tu práctica por día</h2><div class="hist">${dl.map(k=>{const x=days[k];return `<div><span>${pc(x.ok,x.n)}%</span><i style="height:${Math.max(4,x.n/maxN*100)}%;background:${col(pc(x.ok,x.n))}"></i><span>${+k.slice(8)}/${+k.slice(5,7)}</span></div>`}).join('')}</div><p class="small">La altura es cuántas preguntas hiciste ese día; el color, qué tan bien te fue.</p></section>`;
+
+  h+=`<section class="card"><h2>Respaldo de tu avance</h2>
+  <p class="small">Tu avance se guarda solo en este celular. Si borras la app, se pierde. Copia el respaldo de vez en cuando y guárdalo en una nota o mándatelo por WhatsApp. Para recuperarlo, pégalo abajo y toca «Restaurar».</p>
+  <div class="btns"><button class="btn" id="cp">Copiar respaldo</button><button class="btn sec" id="sum">Copiar resumen para Claude</button></div>
+  <textarea id="tx" placeholder="Pega aquí un respaldo para restaurarlo" aria-label="Respaldo"></textarea>
+  <div class="btns"><button class="btn sec" id="rs">Restaurar</button></div>
+  ${msg?`<p class="msg" role="status">${esc(msg)}</p>`:''}</section>`;
+
+  document.getElementById('app').innerHTML=h;
+  const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const x=document.getElementById('tx');x.value=t;x.select();return false}};
+  document.getElementById('cp').onclick=async()=>{const o={v:1,at:new Date().toISOString()};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v)o[k]=v});
+    const code='ESMIL1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));render(await copy(code)?'Respaldo copiado. Pégalo en una nota o en WhatsApp.':'Copia el texto que quedó en el cuadro.');};
+  document.getElementById('sum').onclick=async()=>{
+    const L=[`Mi progreso ESMIL (${new Date().toLocaleDateString('es-EC')})`,`Total: ${aN+bIds.length} preguntas, ${pc(aOk+bOk,aN+bIds.length)}% de aciertos. Entreno: ${eDays} días anotados.`,'Aptitudes por área:'];
+    for(const id in AN){const r=A.a[id];if(r&&r.n)L.push(`- ${AN[id]}: ${pc(r.ok,r.n)}% en ${r.n}`)}
+    if(tk.length){L.push('Por tipo:');tk.forEach(k=>{const[ar,ty]=k.split('|'),r=A.t[k];L.push(`- ${ty} (${AN[ar]}): ${pc(r.ok,r.n)}% en ${r.n}`)})}
+    if(A.s.length)L.push('Simulacros: '+A.s.slice(-10).map(x=>`${x.d} ${x.p}%`).join(', '));
+    if(bIds.length){L.push('Académico por subtema:');bt.forEach(t=>{const[ok,d,tot]=B.sum[t];L.push(`- ${t}: ${pc(ok,d)}% (${d}/${tot})`)})}
+    render(await copy(L.join('\n'))?'Resumen copiado. Pégamelo en el chat y te digo qué reforzar.':'Copia el texto que quedó en el cuadro.');};
+  document.getElementById('rs').onclick=()=>{const t=document.getElementById('tx').value.trim();
+    try{if(!t.startsWith('ESMIL1:'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))));let n=0;KEYS.forEach(k=>{if(typeof o[k]==='string'){JSON.parse(o[k]);localStorage.setItem(k,o[k]);n++}});
+      if(!n)throw 0;render('Avance restaurado. Vuelve a abrir la app para verlo en todas las pestañas.')}catch(e){render('Ese texto no es un respaldo válido. Copia el respaldo completo, empieza con ESMIL1:')}};
+}
+render();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+// la app avisa cuando abres esta pestaña, para mostrar lo último
+window.addEventListener('message',e=>{if(e.data==='esmil-show')render()});
+}
+</script>
+</body>
+</html>
