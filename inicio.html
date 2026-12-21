@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inicio ESMIL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--band:#0b1f4b;--panel:light-dark(#ffffff,#0f1d42);--ink:light-dark(#14182a,#e8ecf6);--mute:light-dark(#566079,#9ba7c4);--line:light-dark(#d9dfeb,#22305a);--acc:#e0115f;--ok:light-dark(#1b7f3b,#4cc27a)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.12;margin:0}
+.band{background:var(--band);color:#fff;padding:22px max(4vw,16px) 60px}
+.band .hi{color:#c4cfea;font-size:15px}
+.band h1{font-size:clamp(28px,7.5vw,40px);font-weight:800;margin-top:2px}
+.count{display:flex;align-items:center;gap:12px;margin-top:14px}
+.count b{font:800 46px "Red Hat Display",sans-serif;color:#fff;line-height:1;flex:none}
+.count span{color:#c4cfea;font-size:15px}
+main{max-width:720px;margin:-40px auto 30px;padding:0 max(3vw,12px)}
+.card{background:var(--panel);border-radius:14px;box-shadow:0 12px 30px rgba(11,31,75,.16);padding:16px;margin-bottom:12px}
+.card h2{font-size:20px;margin-bottom:10px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.kpi b{display:block;font:800 28px "Red Hat Display",sans-serif}
+.kpi span{font-size:13px;color:var(--mute)}
+.goal{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.goal:first-of-type{border-top:0}
+.ck{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff}
+.ck.on{background:var(--ok);border-color:var(--ok)}
+.goal small{display:block;color:var(--mute);font-size:13px}
+.go{min-height:40px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:0 12px;font:600 14px "Red Hat Text",sans-serif;cursor:pointer}
+.go.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.weak{border-left:4px solid var(--acc);padding:8px 12px;background:var(--bg);border-radius:0 10px 10px 0}
+.quote{font:600 18px/1.4 "Red Hat Display",sans-serif}
+.small{font-size:14px;color:var(--mute)}
+.fire{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="hi" id="hi"></div>
+  <h1>Vamos por la ESMIL</h1>
+  <div class="count"><b id="dd"></b><span id="ddl"></span></div>
+</header>
+<main id="app"></main>
+<script>
+{
+const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return{}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const go=p=>{try{parent.postMessage('esmil-go:'+p,'*')}catch(e){}};
+const iso=d=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
+const ekey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; // formato del Entreno
+const AN={num:'Numérico',ver:'Verbal',abs:'Abstracto',esp:'Espacial',mec:'Mecánico',ate:'Atención',ort:'Ortografía'};
+// Mismo plan semanal que la pestaña Entreno (fase F0, 14-dic-2026 al 10-ene-2027)
+const F0a=new Date(2026,11,14),F0b=new Date(2027,0,10);
+const WEEK=['Rodaje largo','Fuerza A','Cuestas cortas','Rodaje suave','Fuerza B','Descanso','Pista y piscina'];
+const FRASES=['La disciplina es hacer lo que toca aunque no tengas ganas.','Un poco cada día le gana a mucho de vez en cuando.','El examen se gana en los días en que nadie te ve practicar.','Lo que hoy te cuesta, en unas semanas te sale solo.','No tienes que ser perfecto, tienes que ser constante.','Cada pregunta que fallas hoy es una que no fallas en el examen.','El cansancio pasa; el orgullo de haber cumplido se queda.','Paso corto, pero todos los días.'];
+
+function render(){
+  const now=new Date(),h=now.getHours(),today=new Date(now);today.setHours(0,0,0,0);
+  document.getElementById('hi').textContent=(h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches')+', ñaño';
+  const exam=new Date(2027,10,1),dl=Math.max(0,Math.ceil((exam-today)/864e5));
+  document.getElementById('dd').textContent=dl;
+  document.getElementById('ddl').textContent='días para las pruebas físicas (noviembre de 2027)';
+
+  const A=get('aptitudes-v1'),B=get('losncp-quiz-v2'),E=get('entreno-esmil-v1'),S=get('esmil-sync');
+  A.d=A.d||{};A.t=A.t||{};A.a=A.a||{};B.d=B.d||{};B.sum=B.sum||{};B.res=B.res||{};
+  const eDone=d=>{const r=E[ekey(d)];return !!(r&&(Object.values(r.s||{}).some(Boolean)||Object.values(r.r||{}).some(Boolean)))};
+  const qDay=d=>((A.d[iso(d)]||{}).n||0)+((B.d[iso(d)]||{}).n||0);
+  // racha: días seguidos con algo hecho (entreno o preguntas); hoy cuenta si ya hiciste algo
+  let streak=0;const c=new Date(today);if(!(eDone(c)||qDay(c)))c.setDate(c.getDate()-1);
+  while(eDone(c)||qDay(c)){streak++;c.setDate(c.getDate()-1)}
+  const aN=Object.values(A.a).reduce((s,r)=>s+r.n,0),bN=Object.keys(B.res).length;
+  const tA=(A.d[iso(today)]||{}).n||0,tB=(B.d[iso(today)]||{}).n||0;
+
+  const wk=today>=F0a&&today<=F0b?(today.getDay()===6&&today-F0a<7*864e5?'Test de 2 millas y piscina':WEEK[today.getDay()]):'Plan de entrenamiento';
+  const rest=wk==='Descanso';
+  const goals=[
+    {on:eDone(today)||rest,t:rest?'Hoy toca descanso':'Entreno: '+wk,s:rest?'Duerme bien y come proteína':'Marca tus series en Entreno',p:'entreno.html',b:'Ir'},
+    {on:tA>=10,t:'10 preguntas de Aptitudes',s:`Llevas ${tA} hoy`,p:'aptitudes.html',b:'Practicar'},
+    {on:tB>=5,t:'5 preguntas de Académico',s:`Llevas ${tB} hoy`,p:'banco.html',b:'Practicar'}];
+  const done=goals.filter(g=>g.on).length;
+
+  // punto más débil (mismo criterio que Progreso)
+  const weak=[];
+  for(const k in A.t){const[ar,ty]=k.split('|'),r=A.t[k];if(r.n>=3)weak.push({n:ty,w:AN[ar],p:Math.round(r.ok/r.n*100),pg:'aptitudes.html'})}
+  if(bN)for(const t in B.sum){const[ok,d]=B.sum[t];if(d>=2)weak.push({n:t,w:'Académico',p:Math.round(ok/d*100),pg:'banco.html'})}
+  weak.sort((a,b)=>a.p-b.p);const wk1=weak.find(w=>w.p<70);
+
+  const fr=FRASES[(today.getFullYear()*372+today.getMonth()*31+today.getDate())%FRASES.length];
+  const pend=(S.q||[]).length;
+
+  let x=`<section class="card"><div class="kpi"><div><b>${streak}</b><span>${streak===1?'día seguido':'días seguidos'}${streak>=3?' 🔥':''}</span></div><div><b>${done}/3</b><span>metas de hoy</span></div><div><b>${aN+bN}</b><span>preguntas en total</span></div></div></section>`;
+  x+=`<section class="card"><h2>Tu día</h2>${goals.map(g=>`<div class="goal"><span class="ck${g.on?' on':''}" aria-hidden="true">${g.on?'✓':''}</span><span>${esc(g.t)}<small>${esc(g.s)}</small></span>${g.on?'':`<button class="go${g===goals.find(z=>!z.on)?' p':''}" data-p="${g.p}">${g.b}</button>`}</div>`).join('')}
+  ${done===3?'<p style="margin:10px 0 0;font-weight:600;color:var(--ok)">¡Cumpliste todo lo de hoy! 💪</p>':''}</section>`;
+  x+=`<section class="card"><h2>Para reforzar</h2>${wk1?`<div class="weak"><b>${esc(wk1.n)} · ${wk1.p}%</b><br><span class="small">${esc(wk1.w)}. Es tu tema más flojo ahora mismo.</span></div><div style="margin-top:10px"><button class="go p" data-p="${wk1.pg}">Practicar ahora</button> <button class="go" data-p="progreso.html">Ver todo mi progreso</button></div>`:`<p class="small" style="margin:0">${weak.length?'Ningún tema está por debajo del 70 %. ¡Bien! Haz un simulacro completo para probarte.':'Cuando practiques un poco, aquí te digo qué reforzar.'}</p>`}</section>`;
+  x+=`<section class="card"><p class="quote" style="margin:0">«${esc(fr)}»</p></section>`;
+  x+=`<p class="small" style="padding:0 6px">${pend?`${pend} respuesta${pend===1?'':'s'} esperando internet para guardarse en tu hoja.`:'Tu progreso está guardado en tu hoja de Google ✓'}</p>`;
+  const el=document.getElementById('app');el.innerHTML=x;
+  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go(b.dataset.p));
+}
+render();
+window.addEventListener('message',e=>{if(e.data==='esmil-show')render()});
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 // Cambia VERSION cada vez que subas archivos nuevos para que la app se actualice.
-const VERSION = 'esmil-v8';
-const FILES = ['./', 'index.html', 'entreno.html', 'aptitudes.html', 'banco.html', 'guia.html', 'progreso.html', 'plan.pdf', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const VERSION = 'esmil-v9';
+const FILES = ['./', 'index.html', 'inicio.html', 'entreno.html', 'aptitudes.html', 'banco.html', 'guia.html', 'progreso.html', 'plan.pdf', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
