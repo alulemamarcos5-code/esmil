@@ -13,7 +13,9 @@
 <meta name="apple-mobile-web-app-title" content="ESMIL">
 <style>
 html{color-scheme:light dark}
-html,body{margin:0;height:100%;background:#0b1f4b;font-family:system-ui,sans-serif}
+html,body{margin:0;height:100%;background:#0b1f4b;font-family:system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+/* la app no se mueve ni rebota: solo se desliza la página de adentro */
+body{position:fixed;inset:0;width:100%}
 body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
 #v{flex:1;position:relative;background:#0b1f4b}
 /* Todas las secciones quedan pintadas una encima de otra; la activa va arriba. Así no hay parpadeo al cambiar. */

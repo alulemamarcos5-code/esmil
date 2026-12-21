@@ -1,5 +1,5 @@
 // Cambia VERSION cada vez que subas archivos nuevos.
-const VERSION = 'esmil-v10';
+const VERSION = 'esmil-v11';
 const FILES = ['./', 'index.html', 'inicio.html', 'entreno.html', 'aptitudes.html', 'banco.html', 'progreso.html', 'guia.html', 'plan.pdf', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
