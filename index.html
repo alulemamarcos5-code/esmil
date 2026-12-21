@@ -46,6 +46,19 @@ bs.forEach(b=>b.onclick=()=>go(b.dataset.p));
 go(last);
 /* Cuando la primera sección termina de cargar, se cargan las demás por detrás. */
 frame(last).addEventListener('load',()=>setTimeout(()=>bs.forEach(b=>frame(b.dataset.p)),300),{once:true});
+/* Sincronización con Google Sheets: envía lo pendiente cuando hay internet */
+let busy=false;
+async function sync(){
+  if(busy||!navigator.onLine)return;let o;try{o=JSON.parse(localStorage.getItem('esmil-sync')||'{}')}catch(e){return}
+  if(!o.url||!o.q||!o.q.length)return;busy=true;
+  try{const batch=o.q.slice(0,200),r=await fetch(o.url,{method:'POST',body:JSON.stringify({rows:batch})}),j=await r.json();
+    if(j.ok){const sent=new Set(batch.map(x=>x.id));const n=JSON.parse(localStorage.getItem('esmil-sync')||'{}');n.q=(n.q||[]).filter(x=>!sent.has(x.id));n.last=new Date().toISOString();n.err='';localStorage.setItem('esmil-sync',JSON.stringify(n));busy=false;if(n.q.length)return sync()}
+    else throw new Error(j.error||'error')}
+  catch(e){try{const n=JSON.parse(localStorage.getItem('esmil-sync')||'{}');n.err=String(e.message||e).slice(0,120);localStorage.setItem('esmil-sync',JSON.stringify(n))}catch(_){}}
+  busy=false;
+}
+addEventListener('online',sync);addEventListener('message',e=>{if(e.data==='esmil-sync-now')sync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setInterval(sync,60000);setTimeout(sync,3000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

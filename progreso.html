@@ -46,7 +46,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;border-radius:10px;border:1.
 <main id="app"></main>
 <script>
 {
-const KA='aptitudes-v1',KB='losncp-quiz-v2',KE='entreno-esmil-v1',KEYS=[KA,KB,KE];
+const KA='aptitudes-v1',KB='losncp-quiz-v2',KE='entreno-esmil-v1',KS='esmil-sync',KEYS=[KA,KB,KE,KS];
 const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return{}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AN={num:'Numérico',ver:'Verbal',abs:'Abstracto',esp:'Espacial',mec:'Mecánico',ate:'Atención',ort:'Ortografía'};
@@ -116,6 +116,15 @@ function render(msg){
 
   if(dl.length)h+=`<section class="card"><h2>Tu práctica por día</h2><div class="hist">${dl.map(k=>{const x=days[k];return `<div><span>${pc(x.ok,x.n)}%</span><i style="height:${Math.max(4,x.n/maxN*100)}%;background:${col(pc(x.ok,x.n))}"></i><span>${+k.slice(8)}/${+k.slice(5,7)}</span></div>`}).join('')}</div><p class="small">La altura es cuántas preguntas hiciste ese día; el color, qué tan bien te fue.</p></section>`;
 
+  const SY=get(KS),pend=(SY.q||[]).length;
+  h+=`<section class="card"><h2>Sincronizar con Google Sheets</h2>
+  <p class="small">Tus respuestas se guardan en el celular y, cuando hay internet, se envían solas a tu hoja «ESMIL - Mi progreso». Así Claude puede analizarlas y no se pierden si borras la app.</p>
+  <p style="margin:8px 0 0">${SY.url?(pend?`<b>${pend}</b> respuesta${pend===1?'':'s'} por enviar${navigator.onLine?'':' (sin internet: se envían al volver la señal)'}.`:'Todo sincronizado ✓')+(SY.last?` <span class="n">Último envío: ${new Date(SY.last).toLocaleString('es-EC',{dateStyle:'short',timeStyle:'short'})}</span>`:''):`<b>Falta conectar.</b> ${pend?pend+' respuestas esperando. ':''}Pega abajo el enlace de tu hoja.`}</p>
+  ${SY.err?`<p class="small" style="color:var(--acc)">Último intento falló: ${esc(SY.err)}</p>`:''}
+  <label for="su" class="small" style="display:block;margin-top:10px">Enlace de sincronización</label>
+  <input id="su" value="${esc(SY.url||'')}" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:14px ui-monospace,monospace">
+  <div class="btns"><button class="btn" id="ss">Guardar y sincronizar</button></div></section>`;
+
   h+=`<section class="card"><h2>Respaldo de tu avance</h2>
   <p class="small">Tu avance se guarda solo en este celular. Si borras la app, se pierde. Copia el respaldo de vez en cuando y guárdalo en una nota o mándatelo por WhatsApp. Para recuperarlo, pégalo abajo y toca «Restaurar».</p>
   <div class="btns"><button class="btn" id="cp">Copiar respaldo</button><button class="btn sec" id="sum">Copiar resumen para Claude</button></div>
@@ -124,6 +133,9 @@ function render(msg){
   ${msg?`<p class="msg" role="status">${esc(msg)}</p>`:''}</section>`;
 
   document.getElementById('app').innerHTML=h;
+  document.getElementById('ss').onclick=()=>{const u=document.getElementById('su').value.trim(),o=get(KS);
+    if(u&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){render('Ese enlace no parece el de la hoja. Debe empezar con https://script.google.com/macros/s/ y terminar en /exec');return}
+    o.url=u;o.err='';localStorage.setItem(KS,JSON.stringify(o));parent!==window&&parent.postMessage('esmil-sync-now','*');render(u?'Guardado. Enviando lo pendiente…':'Sincronización desconectada.');setTimeout(()=>render(),4000)};
   const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const x=document.getElementById('tx');x.value=t;x.select();return false}};
   document.getElementById('cp').onclick=async()=>{const o={v:1,at:new Date().toISOString()};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v)o[k]=v});
     const code='ESMIL1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));render(await copy(code)?'Respaldo copiado. Pégalo en una nota o en WhatsApp.':'Copia el texto que quedó en el cuadro.');};

@@ -349,6 +349,10 @@ const AREAS=[
 {id:'ate',n:'Atención',d:'Comparar códigos y contar símbolos parecidos contra el reloj.',g:genAte},
 {id:'ort',n:'Ortografía',d:'Elegir la palabra bien escrita entre opciones parecidas.',g:genOrto}];
 
+/* Cola de sincronización: se guarda aquí y la app la envía a Google Sheets cuando hay internet */
+const syncQ=rows=>{try{const k='esmil-sync',o=JSON.parse(localStorage.getItem(k)||'{}');o.q=(o.q||[]).concat(rows).slice(-5000);localStorage.setItem(k,JSON.stringify(o));parent!==window&&parent.postMessage('esmil-sync-now','*')}catch(e){}};
+const plain=h=>String(h||'').replace(/<svg[\s\S]*?<\/svg>/g,' [figura] ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,180);
+const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const SK='aptitudes-v1';let st={};try{st=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
 st.a=st.a||{};st.s=st.s||[];
 const save=()=>{try{localStorage.setItem(SK,JSON.stringify(st))}catch(e){}};
@@ -415,6 +419,8 @@ function end(){
   const ok=Object.values(by).reduce((a,r)=>a+r.ok,0),n=S.L.length,p=Math.round(ok/n*100),secs=Math.floor((Date.now()-S.t0)/1000);
   /* detalle por tipo (st.t) y por día (st.d) */
   st.t=st.t||{};st.d=st.d||{};const dk=new Date().toISOString().slice(0,10),dd=st.d[dk]=st.d[dk]||{ok:0,n:0};
+  {const sid='A'+Date.now().toString(36),ts=stamp(),opt=(x,k)=>k===undefined||k<0?'(sin responder)':x.pic?'figura '+'ABCD'[k]:plain(x.o[k]);
+   syncQ(S.L.map((x,i)=>({id:sid+'-'+i,fecha_hora:ts,seccion:'Aptitudes',modo:S.mode==='sim'?'simulacro':'práctica',sesion:sid,area:nm(x.ar),tipo:x.ty||nm(x.ar),pregunta:plain(x.q),escogida:opt(x,S.ans[i]),correcta:opt(x,x.a),acerto:S.ans[i]===x.a?'sí':'no'})));}
   S.L.forEach((x,i)=>{const k=x.ar+'|'+(x.ty||nm(x.ar)),r=st.t[k]=st.t[k]||{ok:0,n:0};r.n++;dd.n++;if(S.ans[i]===x.a){r.ok++;dd.ok++}});
   if(S.mode==='sim'){const d=new Date();st.s.push({d:`${d.getDate()}/${d.getMonth()+1}`,p});}
   save();

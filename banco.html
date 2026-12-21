@@ -110,6 +110,10 @@ const Q=[
 {t:"Sanciones",q:"Cuando el SERCOP exige a un proveedor actualizar su información en el RUP, ¿qué término tiene?",o:["10 días término","5 días","30 días","El mismo día"],a:0,w:[null,"5 días no es; el proveedor tiene 10 días término para actualizar su información.","30 días es demasiado; el término es de 10 días.","No es inmediato: la ley da 10 días término para actualizar."],e:"10 días término. No actualizar la información es causal de suspensión en el RUP hasta que se actualice.",n:"19 y 20",ov:"106"}
 ];
 Q.forEach(x=>{const p=shuffle(x.o.map((_,k)=>k)),o=x.o,w=x.w||[];x.o=p.map(k=>o[k]);x.w=p.map(k=>w[k]??null);x.a=p.indexOf(x.a)});
+/* Cola de sincronización: se guarda aquí y la app la envía a Google Sheets cuando hay internet */
+const syncQ=rows=>{try{const k='esmil-sync',o=JSON.parse(localStorage.getItem(k)||'{}');o.q=(o.q||[]).concat(rows).slice(-5000);localStorage.setItem(k,JSON.stringify(o));parent!==window&&parent.postMessage('esmil-sync-now','*')}catch(e){}};
+const plain=h=>String(h||'').replace(/<svg[\s\S]*?<\/svg>/g,' [figura] ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,180);
+const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const K="losncp-quiz-v2";
 let st={}; try{st=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
 st.res=st.res||{};
@@ -165,11 +169,12 @@ const lbl=(x,k)=>`${"ABCD"[k]}: «${esc(x.o[k])}»`;
 const why=(x,k)=>x.w&&x.w[k]?esc(x.w[k]):"";
 function answer(k){
   const n=order[i],x=Q[n],good=k===x.a;
-  if(i===0)run={ok:0,n:0,bad:[]};
+  if(i===0){run={ok:0,n:0,bad:[]};run.sid='B'+Date.now().toString(36)}
   run.n++;if(good)run.ok++;else run.bad.push({n,k});
   st.res[n]=good;
   /* resumen por subtema y por día, para la pestaña Progreso */
   st.d=st.d||{};const dk=new Date().toISOString().slice(0,10),dd=st.d[dk]=st.d[dk]||{ok:0,n:0};dd.n++;if(good)dd.ok++;
+  syncQ([{id:run.sid+'-'+i+'-'+n,fecha_hora:stamp(),seccion:'Académico',modo:mode==='err'?'repaso de errores':'práctica',sesion:run.sid,area:'Contratación pública',tipo:x.t,pregunta:plain(x.q),escogida:plain(x.o[k]),correcta:plain(x.o[x.a]),acerto:good?'sí':'no'}]);
   st.sum={};Q.forEach((q,j)=>{const r=st.sum[q.t]=st.sum[q.t]||[0,0,0];r[2]++;if(j in st.res){r[1]++;if(st.res[j])r[0]++}});
   save();stats();
   el.querySelectorAll(".opt").forEach(b=>{const j=+b.dataset.k;b.disabled=true;if(j===x.a)b.classList.add("ok");else if(j===k)b.classList.add("bad")});
