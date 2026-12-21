@@ -47,6 +47,7 @@ main{max-width:980px;margin:clamp(-90px,-7vw,-56px) auto 40px;padding:0 max(4vw,
 .opt:disabled{cursor:default}
 .exp{margin-top:18px;padding:15px 17px;border-radius:10px;background:var(--bg)}
 .exp h3{font-size:18px;margin-bottom:4px}
+.exp .badw{margin:8px 0 4px;color:var(--bad,#b3261e)}.exp .okw{margin:0 0 4px;color:var(--ok,#1b7f3b)}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
 .btn{min-height:46px;padding:0 20px;border-radius:10px;border:0;background:var(--acc);color:#fff;font:600 16px "Red Hat Text",sans-serif;cursor:pointer}
 .btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
@@ -84,49 +85,103 @@ const P=a=>a[R(0,a.length-1)];
 const sh=a=>{a=[...a];for(let j=a.length-1;j>0;j--){const k=R(0,j);[a[j],a[k]]=[a[k],a[j]]}return a};
 const f=x=>String(Math.round(x*100)/100).replace('.',',');
 const gcd=(a,b)=>b?gcd(b,a%b):a;
-function opts(ans,d){const o=sh([ans,...d]);return{o,a:o.indexOf(ans)}}
-function nd(ans,c){const s=[];for(const x of c){if(x!==ans&&x>0&&Number.isFinite(x)&&!s.includes(x)&&s.length<3)s.push(x)}let k=1;while(s.length<3){for(const v of[ans+k,ans-k])if(v!==ans&&v>0&&!s.includes(v)&&s.length<3)s.push(v);k++}return s}
-const N=(q,ans,c,e)=>({q,...opts(f(ans),nd(ans,c).map(f)),e});
+function opts(ans,d,dw){const it=sh([[ans,null],...d.map((v,i)=>[v,(dw&&dw[i])||null])]);const o=it.map(x=>x[0]);return{o,a:o.indexOf(ans),w:it.map(x=>x[1])}}
+/* c: números o pares [número, por qué está mal] */
+function nd(ans,c){const s=[],w=[];for(let x of c){let r=null;if(Array.isArray(x))[x,r]=x;if(x!==ans&&x>0&&Number.isFinite(x)&&!s.includes(x)&&s.length<3){s.push(x);w.push(r)}}let k=1;while(s.length<3){for(const v of[ans+k,ans-k])if(v!==ans&&v>0&&!s.includes(v)&&s.length<3){s.push(v);w.push(null)}k++}return{s,w}}
+const GEN=(v,ans)=>`${v} no sale del procedimiento correcto; es un valor cercano para despistar. Haz paso a paso el cálculo de abajo y llegas a ${ans}.`;
+const N=(q,ans,c,e)=>{const{s,w}=nd(ans,c);return{q,...opts(f(ans),s.map(f),s.map((v,i)=>w[i]||GEN(f(v),f(ans)))),e}};
 
 /* NUMÉRICO */
 function serie(){
   const t=R(0,3);let s,ans,e,c;
-  if(t===0){let d=R(3,12)*P([1,-1]),a=R(2,30);if(d<0)a+=-d*6;s=[0,1,2,3,4].map(i=>a+d*i);ans=a+5*d;c=[ans+d,ans+1,ans-2];e=`Cada término ${d>0?'suma':'resta'} ${Math.abs(d)}.`}
-  else if(t===1){const a=R(1,5),r=P([2,3]);s=[0,1,2,3,4].map(i=>a*r**i);ans=a*r**5;c=[2*s[4]-s[3],ans-r,ans*r];e=`Cada término se multiplica por ${r}.`}
-  else if(t===2){const a=R(1,10),d0=R(1,4),st=R(1,3);s=[a];const df=[];for(let i=0;i<4;i++){df.push(d0+st*i);s.push(s[i]+d0+st*i)}df.push(d0+st*4);ans=s[4]+d0+st*4;c=[ans+st,ans-st,ans+1];e=`Las diferencias crecen de ${st} en ${st}: ${df.join(', ')}.`}
-  else{const a=R(1,10),d1=R(2,6),b=R(30,50),d2=R(2,5);s=[a,b,a+d1,b-d2,a+2*d1,b-2*d2];ans=a+3*d1;c=[b-3*d2,ans+d1,ans-1];e=`Son dos series intercaladas: una sube de ${d1} en ${d1} (${a}, ${a+d1}, ${a+2*d1}…) y otra baja de ${d2} en ${d2}. Toca la primera.`}
+  if(t===0){let d=R(3,12)*P([1,-1]),a=R(2,30);if(d<0)a+=-d*6;s=[0,1,2,3,4].map(i=>a+d*i);ans=a+5*d;c=[[ans+d,`Aplicaste la diferencia dos veces: ${d>0?'sumaste':'restaste'} ${Math.abs(d)} de más y te saltaste un término.`],[ans+1,`Se ${d>0?'suma':'resta'} siempre ${Math.abs(d)}, no ${Math.abs(d)+(d>0?1:-1)}: ${s[4]} ${d>0?'+':'−'} ${Math.abs(d)} no da ${ans+1}.`],[ans-2,`Se ${d>0?'suma':'resta'} siempre ${Math.abs(d)}: ${s[4]} ${d>0?'+':'−'} ${Math.abs(d)} no da ${ans-2}.`]];e=`Cada término ${d>0?'suma':'resta'} ${Math.abs(d)}.`}
+  else if(t===1){const a=R(1,5),r=P([2,3]);s=[0,1,2,3,4].map(i=>a*r**i);ans=a*r**5;c=[[2*s[4]-s[3],`La tomaste como si sumara siempre lo mismo (${s[4]} − ${s[3]} = ${s[4]-s[3]}), pero esta serie no suma: multiplica por ${r}.`],[ans-r,`Le restaste ${r} al resultado; la regla es solo multiplicar: ${s[4]} × ${r} = ${ans}.`],[ans*r,`Multiplicaste por ${r} una vez de más: ese sería el término siguiente al que se pide.`]];e=`Cada término se multiplica por ${r}.`}
+  else if(t===2){const a=R(1,10),d0=R(1,4),st=R(1,3);s=[a];const df=[];for(let i=0;i<4;i++){df.push(d0+st*i);s.push(s[i]+d0+st*i)}df.push(d0+st*4);ans=s[4]+d0+st*4;c=[[ans+st,`Aumentaste la diferencia dos veces: tocaba sumar ${df[4]}, no ${df[4]+st}.`],[ans-st,`Repetiste la última diferencia (${df[3]}) sin aumentarla. Las diferencias van creciendo, así que tocaba sumar ${df[4]}.`],[ans+1,`Las diferencias crecen de ${st} en ${st}; con esa regla toca sumar ${df[4]}, y ${s[4]} + ${df[4]} no da ${ans+1}.`]];e=`Las diferencias crecen de ${st} en ${st}: ${df.join(', ')}.`}
+  else{const a=R(1,10),d1=R(2,6),b=R(30,50),d2=R(2,5);s=[a,b,a+d1,b-d2,a+2*d1,b-2*d2];ans=a+3*d1;c=[[b-3*d2,`Ese es el siguiente de la serie que baja, pero el número que falta está en una posición impar: le toca a la serie que sube.`],[ans+d1,`Sumaste ${d1} dos veces: el último de la serie que sube es ${a+2*d1}, y ${a+2*d1} + ${d1} = ${ans}.`],[ans-1,`La serie que sube va de ${d1} en ${d1}: ${a+2*d1} + ${d1} no da ${ans-1}.`]];e=`Son dos series intercaladas: una sube de ${d1} en ${d1} (${a}, ${a+d1}, ${a+2*d1}…) y otra baja de ${d2} en ${d2}. Toca la primera.`}
   return N(`¿Qué número sigue? ${s.join(', ')}, …`,ans,c,e);
 }
 function porc(){
   let p,b;
-  if(R(0,1)){do{p=P([5,10,12,15,20,25,30,40,75]);b=R(2,40)*10}while(p*b%100);const ans=p*b/100;return N(`¿Cuánto es el ${p} % de ${b}?`,ans,[ans*2,b-ans,ans+5],`${b} × ${p} ÷ 100 = ${ans}.`)}
+  if(R(0,1)){do{p=P([5,10,12,15,20,25,30,40,75]);b=R(2,40)*10}while(p*b%100);const ans=p*b/100;return N(`¿Cuánto es el ${p} % de ${b}?`,ans,[[ans*2,`Es el doble del resultado: ese sería el ${2*p} %, no el ${p} %.`],[b-ans,`Ese es el resto, el ${100-p} % de ${b}, no el ${p} % que se pide.`],[ans+5,`Sacar el ${p} % es multiplicar por ${p} y dividir para 100; no hay que sumar nada.`]],`${b} × ${p} ÷ 100 = ${ans}.`)}
   do{p=P([10,15,20,25,30,40]);b=R(2,40)*10}while(p*b%100);const d=p*b/100,ans=b-d;
-  return N(`Una chaqueta cuesta ${b} dólares y tiene ${p} % de descuento. ¿Cuánto se paga?`,ans,[d,b+d,ans-5],`Descuento: ${b} × ${p} ÷ 100 = ${d}. Se paga ${b} − ${d} = ${ans}.`);
+  return N(`Una chaqueta cuesta ${b} dólares y tiene ${p} % de descuento. ¿Cuánto se paga?`,ans,[[d,`Ese es solo el descuento. La pregunta es cuánto se paga: al precio hay que restarle el descuento.`],[b+d,`Sumaste el descuento al precio. Un descuento se resta.`],[ans-5,`Restaste 5 de más. El descuento es exactamente ${d}, así que se paga ${b} − ${d}.`]],`Descuento: ${b} × ${p} ÷ 100 = ${d}. Se paga ${b} − ${d} = ${ans}.`);
 }
 function regla(){
   if(R(0,1)){let w1,d1,pr,w2;for(;;){w1=R(2,8);d1=R(4,15);pr=w1*d1;const dv=[];for(let k=2;k<=20;k++)if(pr%k===0&&k!==w1)dv.push(k);if(dv.length){w2=P(dv);break}}const ans=pr/w2;
-    return N(`Si ${w1} obreros terminan una obra en ${d1} días, ¿en cuántos días la terminan ${w2} obreros trabajando al mismo ritmo?`,ans,[Math.round(d1*w2/w1),ans+1,ans+2],`Es inversa: más obreros, menos días. ${w1} × ${d1} = ${pr} jornadas, y ${pr} ÷ ${w2} = ${ans}.`)}
+    return N(`Si ${w1} obreros terminan una obra en ${d1} días, ¿en cuántos días la terminan ${w2} obreros trabajando al mismo ritmo?`,ans,[[Math.round(d1*w2/w1),`La resolviste como regla de tres directa (más obreros, más días). Es inversa: con más obreros la obra se termina antes.`],[ans+1,`Con ${w2} obreros las jornadas tienen que seguir siendo ${pr}: ${w2} × ${ans+1} = ${w2*(ans+1)}, no ${pr}.`],[ans+2,`Comprueba: ${w2} × ${ans+2} = ${w2*(ans+2)} jornadas, pero la obra necesita ${pr}.`]],`Es inversa: más obreros, menos días. ${w1} × ${d1} = ${pr} jornadas, y ${pr} ÷ ${w2} = ${ans}.`)}
   const u=R(2,9),n1=R(2,9);let n2;do n2=R(3,15);while(n2===n1);const ans=n2*u;
-  return N(`Si ${n1} cuadernos cuestan ${n1*u} dólares, ¿cuánto cuestan ${n2}?`,ans,[ans+u,ans-u,n1*u+n2],`Cada cuaderno cuesta ${n1*u} ÷ ${n1} = ${u}. Entonces ${n2} × ${u} = ${ans}.`);
+  return N(`Si ${n1} cuadernos cuestan ${n1*u} dólares, ¿cuánto cuestan ${n2}?`,ans,[[ans+u,`Es el precio de ${n2+1} cuadernos, uno de más: ${n2+1} × ${u}.`],[ans-u,`Es el precio de ${n2-1} cuadernos, uno de menos: ${n2-1} × ${u}.`],[n1*u+n2,`Sumaste la cantidad de cuadernos al precio. Hay que sacar el precio de uno (${u}) y multiplicarlo por ${n2}.`]],`Cada cuaderno cuesta ${n1*u} ÷ ${n1} = ${u}. Entonces ${n2} × ${u} = ${ans}.`);
 }
-function ecu(){const x=R(2,15),a=R(2,9),b=R(1,30),c=a*x+b;return N(`Si ${a}x + ${b} = ${c}, ¿cuánto vale x?`,x,[Math.round((c+b)/a),x+1,x-1],`${a}x = ${c} − ${b} = ${c-b}, entonces x = ${c-b} ÷ ${a} = ${x}.`)}
+function ecu(){const x=R(2,15),a=R(2,9),b=R(1,30),c=a*x+b;return N(`Si ${a}x + ${b} = ${c}, ¿cuánto vale x?`,x,[[Math.round((c+b)/a),`Al pasar el ${b} al otro lado lo sumaste. Pasa restando: ${c} − ${b}.`],[x+1,`Comprueba reemplazando: ${a} × ${x+1} + ${b} = ${a*(x+1)+b}, no ${c}.`],[x-1,`Comprueba reemplazando: ${a} × ${x-1} + ${b} = ${a*(x-1)+b}, no ${c}.`]],`${a}x = ${c} − ${b} = ${c-b}, entonces x = ${c-b} ÷ ${a} = ${x}.`)}
 function vel(){
   let v,t;do{v=P([40,48,60,72,80,90,100,120]);t=P([30,45,90,120,150,180])}while(v*t%60);
   const d=v*t/60,h=Math.floor(t/60),m=t%60,tt=[h?h+' h':'',m?m+' min':''].filter(Boolean).join(' ');
-  return N(`Un vehículo recorre ${d} km en ${tt} a velocidad constante. ¿A qué velocidad va, en km/h?`,v,[v+10,v-10,Math.round(d/(h||1))],`${tt} = ${f(t/60)} h. Velocidad = ${d} ÷ ${f(t/60)} = ${v} km/h.`);
+  return N(`Un vehículo recorre ${d} km en ${tt} a velocidad constante. ¿A qué velocidad va, en km/h?`,v,[[v+10,`A ${v+10} km/h en ${tt} recorrería ${f((v+10)*t/60)} km, no ${d}.`],[v-10,`A ${v-10} km/h en ${tt} recorrería ${f((v-10)*t/60)} km, no ${d}.`],[Math.round(d/(h||1)),`Dividiste para ${h||1} hora${(h||1)>1?'s':''} y dejaste fuera los minutos. Primero pasa todo el tiempo a horas: ${tt} = ${f(t/60)} h.`]],`${tt} = ${f(t/60)} h. Velocidad = ${d} ÷ ${f(t/60)} = ${v} km/h.`);
 }
 function edad(){
   const [k,m]=P([[3,2],[4,3],[5,3]]),n=R(3,12),p=n*(m-1)/(k-m);
-  return N(`Una madre tiene ${k} veces la edad de su hijo. Dentro de ${n} años tendrá ${m} veces la edad de él. ¿Qué edad tiene el hijo hoy?`,p,[n,p*2,p+n],`Si el hijo tiene x: ${k}x + ${n} = ${m}(x + ${n}), de donde x = ${p}. Comprobación: hoy ${k*p} y ${p}; en ${n} años ${k*p+n} y ${p+n}.`);
+  return N(`Una madre tiene ${k} veces la edad de su hijo. Dentro de ${n} años tendrá ${m} veces la edad de él. ¿Qué edad tiene el hijo hoy?`,p,[[n,`${n} son los años que pasan, no la edad del hijo.`],[p*2,`Comprueba: con ${p*2} la madre tendría ${k*p*2}; en ${n} años serían ${k*p*2+n} y ${p*2+n}, y ${k*p*2+n} no es ${m} veces ${p*2+n}.`],[p+n,`Esa es la edad que tendrá el hijo dentro de ${n} años, no la de hoy.`]],`Si el hijo tiene x: ${k}x + ${n} = ${m}(x + ${n}), de donde x = ${p}. Comprobación: hoy ${k*p} y ${p}; en ${n} años ${k*p+n} y ${p+n}.`);
 }
 function frac(){
   const [a,b,c,d]=P([[1,3,1,4],[1,2,1,5],[2,5,1,4],[1,4,1,6],[1,3,1,6],[3,8,1,4]]);
   const L=b*d/gcd(b,d),rn=L-a*L/b-c*L/d,k=R(5,30),S=L*k,rem=rn*k;
-  return N(`Gasto ${a}/${b} de mi sueldo en arriendo y ${c}/${d} en comida. Si me quedan ${rem} dólares, ¿cuánto gano?`,S,[Math.round(rem*L/(L-rn)),S-L,rem*2],`Gasto ${a}/${b} + ${c}/${d} = ${L-rn}/${L}, así que me queda ${rn}/${L}. Si ${rn}/${L} son ${rem}, el sueldo es ${rem} ÷ ${rn} × ${L} = ${S}.`);
+  return N(`Gasto ${a}/${b} de mi sueldo en arriendo y ${c}/${d} en comida. Si me quedan ${rem} dólares, ¿cuánto gano?`,S,[[Math.round(rem*L/(L-rn)),`Repartiste lo que queda como si fuera la parte que gastas (${L-rn}/${L}). Lo que queda es ${rn}/${L} del sueldo.`],[S-L,`Comprueba: si ganara ${S-L}, le quedaría ${f((S-L)*rn/L)}, no ${rem}.`],[rem*2,`Duplicaste lo que queda, pero lo que queda no es la mitad del sueldo: es ${rn}/${L}.`]],`Gasto ${a}/${b} + ${c}/${d} = ${L-rn}/${L}, así que me queda ${rn}/${L}. Si ${rn}/${L} son ${rem}, el sueldo es ${rem} ÷ ${rn} × ${L} = ${S}.`);
 }
 const genNum=()=>P([serie,serie,porc,regla,ecu,vel,edad,frac])();
 
-/* BANCOS FIJOS: la primera opción es la correcta */
+/* BANCOS FIJOS: la primera opción es la correcta. VW y MW explican por qué cada opción incorrecta está mal, en el mismo orden. */
+const VW=[
+["Eterno es lo contrario: lo que no se acaba nunca.","Frágil es lo que se rompe fácil; habla de resistencia, no de duración.","Veloz es lo rápido; habla de velocidad, no de cuánto dura algo."],
+["Costoso habla del precio, no de si algo ya pasó de moda.","Nuevo es lo contrario de obsoleto.","Pesado habla del peso, no de la antigüedad."],
+["Terco es quien no cambia de idea; no tiene que ver con captar rápido.","Lento es casi lo contrario: el perspicaz capta rápido.","Amable habla del trato con los demás, no de la inteligencia."],
+["Perezoso es lo contrario de diligente.","Elegante habla de la apariencia, no del cuidado al trabajar.","Callado habla de hablar poco, no de cómo trabaja."],
+["Tóxico es lo contrario: lo que sí hace daño.","Inútil es lo que no sirve; algo inocuo puede servir, solo no daña.","Invisible es lo que no se ve; no tiene que ver con el daño."],
+["Enorme es lo contrario de exiguo.","Exacto parece por el sonido (ex-), pero significa preciso.","Extraño es raro; solo se parece por cómo empieza."],
+["Agravar es lo contrario: hacer algo más fuerte o peor.","Ocultar es esconder; mitigar no esconde, reduce.","Mentir no tiene relación; es una trampa sin sentido."],
+["Astuto es hábil para engañar o sacar ventaja, no necesariamente honrado.","Prudente es cuidadoso; se puede ser prudente sin ser honrado.","Rico habla del dinero, no de la honradez."],
+["Enfrentar es lo contrario: encarar la dificultad.","Aclarar es explicar algo; soslayar es esquivarlo.","Sostener es mantener; no tiene relación con esquivar."],
+["Rechazar es lo contrario de acatar.","Acabar se parece por el sonido, pero significa terminar.","Atacar se parece por el sonido, pero significa agredir."],
+["Generoso es casi un sinónimo de pródigo (da mucho), no su contrario.","Derrochador es sinónimo de pródigo, no antónimo.","Rico habla de tener dinero, no de cómo se gasta."],
+["Hablador es sinónimo de locuaz, no antónimo.","Lúcido es tener la mente clara; se parece por el sonido, nada más.","Alegre habla del ánimo, no de cuánto se habla."],
+["Constante es parecido a perenne, no su contrario.","Verde se asocia a las hojas perennes, pero no es un antónimo.","Eterno es sinónimo de perenne."],
+["Obediente es sinónimo de sumiso.","Humilde es cercano a sumiso, no su contrario.","Tranquilo habla del carácter calmado; no es lo opuesto a someterse."],
+["Claro es sinónimo de diáfano.","Limpio es parecido; lo que está limpio deja pasar la luz.","Brillante habla de la luz que refleja, no es lo contrario de transparente."],
+["Árido es parecido a estéril: tierra que no produce.","Limpio es otro sentido de estéril (sin microbios), pero no es su contrario.","Vacío no es lo opuesto de no producir."],
+["Generoso es sinónimo de altruista.","Solidario es sinónimo de altruista.","Valiente habla del coraje, no de pensar en los demás."],
+["Acelerar es sinónimo de agilizar.","Facilitar es parecido a agilizar, no su contrario.","Impulsar es parecido a agilizar: empujar para que avance."],
+["Pintor es quien hace el cuadro, no el lugar donde se guarda. La relación es objeto y lugar.","Marco es parte del cuadro, no el lugar donde se exhibe.","Color es una característica del cuadro, no un lugar."],
+["Guerra es una actividad, no un lugar de trabajo.","Fusil es una herramienta, no un lugar.","Uniforme es lo que viste, no el lugar donde trabaja."],
+["Oreja es el órgano; la relación pide la función (ver, oír).","Sonido es lo que se oye, no la función del órgano.","Música es un tipo de sonido, no la función."],
+["Bosque es el lugar donde vive el lobo, no su grupo.","Aullido es el sonido que hace, no su grupo.","Presa es lo que caza, no su grupo."],
+["Clima es el conjunto de condiciones; el barómetro mide solo la presión.","Lluvia se puede prever con la presión, pero no es lo que mide.","Altura se puede calcular con un barómetro, pero lo que mide es la presión."],
+["Hospital es el lugar donde trabaja, no lo que emite al concluir.","Enfermo es a quien atiende, no lo que emite.","Bata es su ropa, no lo que emite."],
+["Mesa es lo que fabrica, no su herramienta.","Madera es su material, no su herramienta.","Taller es su lugar de trabajo, no su herramienta."],
+["Noche es un momento con oscuridad, no su opuesto.","Sombra es parecida a oscuridad, no su opuesto.","Negro es el color de la oscuridad, no su opuesto."],
+["Descanso no dificulta terminar a tiempo. «A pesar de» pide un obstáculo.","Éxito no es un obstáculo; no tiene sentido «a pesar de su éxito… terminó».","Alegría no es un obstáculo para terminar el proyecto."],
+["Si fuera claro, todos lo habrían entendido.","Breve no impide entender: un informe corto puede ser clarísimo.","Preciso es exacto y claro; contradice que nadie entendió."],
+["Los aciertos no justifican abrir una investigación.","Ahorrar no es indebido; no daría pie a una investigación.","Las mejoras son algo bueno; no justifican una investigación."],
+["Pródigo es lo contrario: gasta sin medida.","Impulsivo actúa sin pensar; tiende a gastar de más.","Ostentoso es quien presume y gasta para aparentar."],
+["Manzana es fruta, igual que pera y uva: sí pertenece al grupo.","Pera es fruta: sí pertenece al grupo.","Uva es fruta: sí pertenece al grupo."],
+["Coronel es oficial, igual que mayor y capitán.","Mayor es oficial, igual que coronel y capitán.","Capitán es oficial, igual que coronel y mayor."],
+["Activo es parte de la ecuación contable (activo = pasivo + patrimonio).","Pasivo es parte de la ecuación contable.","Patrimonio es parte de la ecuación contable."],
+["Quito es ciudad de Ecuador; la que no pertenece es Lima, de Perú.","Guayaquil es ciudad de Ecuador; la que no pertenece es Lima.","Cuenca es ciudad de Ecuador; la que no pertenece es Lima."],
+["El martillo es herramienta, igual que destornillador y alicate.","El destornillador es herramienta: sí pertenece al grupo.","El alicate es herramienta: sí pertenece al grupo."],
+["El dólar es moneda: sí pertenece al grupo.","El euro es moneda: sí pertenece al grupo.","El yen es moneda: sí pertenece al grupo."]
+];
+const MW2=[
+["Media vuelta sería si la pequeña fuera la grande. La pequeña tiene menos perímetro, así que da más vueltas.","Darían la misma vuelta solo si tuvieran el mismo tamaño.","4 vueltas sería si tuviera la cuarta parte del diámetro, no la mitad."],
+["Con la correa recta (sin cruzar) giran en el mismo sentido; al cruzarla se invierte.","La velocidad depende del tamaño de las poleas, no de que la correa esté cruzada.","Sí pueden girar: la correa cruzada funciona, solo invierte el sentido."],
+["Un mango más corto da menos brazo de palanca y necesitas más fuerza.","Girar rápido no da más fuerza; lo que importa es el brazo de palanca.","El peso de la llave no cambia el torque que haces."],
+["En la superficie la presión es la menor: casi no hay agua encima.","En el medio hay más presión que arriba, pero menos que en el fondo.","No es igual: la presión crece con la profundidad."],
+["El peso no cambia la caída sin aire: todo cae con la misma aceleración.","La madera no cae más rápido; sin aire caen igual.","La altura cambia cuánto tardan, pero igual llegan juntas."],
+["Una rampa más corta e inclinada exige más fuerza.","El largo sí importa: más largo, menos inclinación y menos fuerza.","Vertical es levantarlo directo: la máxima fuerza."],
+["En la punta la carga tiene más brazo y cuesta más cortar.","En el medio cuesta más que cerca del eje.","Sí importa: cuanto más cerca del eje, menos esfuerzo."],
+["Giran al revés los engranajes que se tocan; los del mismo eje giran juntos.","En el mismo eje dan las mismas vueltas, como una sola pieza.","Sí pueden girar: el eje los mueve juntos."],
+["El ancho no importa: el líquido busca el mismo nivel.","El angosto no sube más; todos quedan al mismo nivel.","El volumen no cambia el nivel; todos quedan a la misma altura."],
+["Primer género es como el balancín: el apoyo en el medio. En la carretilla el apoyo es la rueda, en un extremo.","Tercer género tiene la fuerza en el medio, como una pinza. En la carretilla la fuerza va en los mangos, en el extremo.","Sí es palanca: tiene apoyo (la rueda), carga y fuerza."],
+["Reducir la fuerza a la mitad lo hace la polea móvil, no la fija.","La polea fija no cambia la velocidad: la carga sube lo mismo que bajas la cuerda.","Ninguna polea sola duplica la fuerza; la fija solo cambia la dirección."],
+["El vidrio no se encoge con el calor; se dilata, aunque menos que el metal.","El agua no lubrica la rosca; lo que afloja es la dilatación.","El vidrio no se ablanda con agua caliente."]
+];
 const VERBAL=[
 ["Sinónimo de EFÍMERO","pasajero","eterno","frágil","veloz","Efímero es lo que dura poco."],
 ["Sinónimo de OBSOLETO","anticuado","costoso","nuevo","pesado","Obsoleto es lo que ya no se usa por viejo."],
@@ -188,9 +243,20 @@ const MEC=[
 ["Para abrir un frasco con tapa metálica muy ajustada, se pone la tapa bajo agua caliente porque:","el metal se dilata más que el vidrio","el vidrio se encoge","el agua lubrica la rosca","el calor ablanda el vidrio","Los metales se dilatan más con el calor y la tapa se afloja."]
 ];
 function deck(bank,mk){let d=[];return()=>{if(!d.length)d=sh(bank);return mk(d.pop())}}
-const genVerbal=deck(VERBAL,x=>({q:x[0],...opts(x[1],x.slice(2,5)),e:x[5]}));
-const genOrto=deck(ORTO,x=>({q:'¿Cuál palabra está bien escrita?',...opts(x[0],x.slice(1)),e:`Se escribe ${x[0]}.`}));
-const bankMec=deck(MEC,x=>({q:x[0],...opts(x[1],x.slice(2,5)),e:x[5]}));
+VERBAL.forEach((x,i)=>x.push(VW[i]));MEC.forEach((x,i)=>x.push(MW2[i]));
+const genVerbal=deck(VERBAL,x=>({q:x[0],...opts(x[1],x.slice(2,5),x[6]),e:x[5]}));
+function ortoWhy(ok,bad){
+  const a=ok.normalize('NFD'),b=bad.normalize('NFD');
+  if(a.replace(/\u0301/g,'')===b.replace(/\u0301/g,''))return `La tilde está mal puesta. Se escribe «${ok}».`;
+  if(bad.includes(' ')&&!ok.includes(' '))return `Va junta, en una sola palabra: «${ok}».`;
+  let i=0;while(i<ok.length&&ok[i]===bad[i])i++;
+  let j=0;while(j<ok.length-i&&j<bad.length-i&&ok[ok.length-1-j]===bad[bad.length-1-j])j++;
+  const o=ok.slice(i,ok.length-j),w=bad.slice(i,bad.length-j);
+  if(!w)return `Le falta la «${o}». Se escribe «${ok}».`;
+  if(!o)return `Le sobra la «${w}». Se escribe «${ok}».`;
+  return `Lleva «${o}» donde escribiste «${w}». Se escribe «${ok}».`;}
+const genOrto=deck(ORTO,x=>({q:'¿Cuál palabra está bien escrita?',...opts(x[0],x.slice(1),x.slice(1).map(b=>ortoWhy(x[0],b))),e:`Se escribe ${x[0]}.`}));
+const bankMec=deck(MEC,x=>({q:x[0],...opts(x[1],x.slice(2,5),x[6]),e:x[5]}));
 
 /* ABSTRACTO */
 const key=s=>`${((s.r%360)+360)%360}|${s.n}|${s.f}`;
@@ -204,12 +270,17 @@ function genAbs(){
   const seq=[0,1,2,3].map(st),ans=st(4),ak=key(ans);
   const cand=sh([{...ans,r:ans.r+dr},{...ans,r:ans.r-dr},{...ans,n:ans.n+1},{...ans,n:Math.max(1,ans.n-1)},{...ans,f:!ans.f},{...ans,r:ans.r+180},{...ans,f:!ans.f,r:ans.r+dr}]);
   const ks=[ak],ds=[];for(const c of cand){const k=key(c);if(!ks.includes(k)&&ds.length<3){ks.push(k);ds.push(c)}}
-  const o=sh([ans,...ds]);
+  const W=ds.map(c=>{const m=[],dd=((c.r-ans.r)%360+360)%360;
+    if(dd)m.push(dd===180?'la flecha apunta al lado contrario':ch.includes('r')?'la flecha tiene un giro de más o de menos':'la flecha está girada, y en esta serie no gira');
+    if(c.n!==ans.n)m.push(c.n>ans.n?'tiene un punto de más':'tiene un punto de menos');
+    if(c.f!==ans.f)m.push(ans.f?'el fondo debería estar sombreado':'el fondo debería estar vacío');
+    return `No sigue la regla: ${m.join(' y ')}.`});
+  const it=sh([[ans,null],...ds.map((d,i)=>[d,W[i]])]),o=it.map(x=>x[0]);
   const r=[];
   r.push(ch.includes('r')?`la flecha gira ${Math.abs(dr)}° en sentido ${dr>0?'horario':'antihorario'} cada vez`:'la flecha no gira');
   r.push(ch.includes('n')?'los puntos aumentan de uno en uno':'los puntos no cambian');
   r.push(ch.includes('f')?'el fondo se alterna entre vacío y sombreado':'el fondo no cambia');
-  return{q:`<p>¿Qué figura sigue en la serie?</p><div class="seq">${seq.map(fr).join('')}<span class="qm">?</span></div>`,o:o.map(fr),a:o.indexOf(ans),pic:1,e:`Hay que mirar cada elemento por separado: ${r.join(', ')}.`};
+  return{q:`<p>¿Qué figura sigue en la serie?</p><div class="seq">${seq.map(fr).join('')}<span class="qm">?</span></div>`,o:o.map(fr),a:o.indexOf(ans),w:it.map(x=>x[1]),pic:1,e:`Hay que mirar cada elemento por separado: ${r.join(', ')}.`};
 }
 
 /* ESPACIAL */
@@ -223,8 +294,8 @@ function poly(){
 }
 function dp(a,cls=''){const n=norm(a),w=Math.max(...n.map(p=>p[0]))+1,h=Math.max(...n.map(p=>p[1]))+1,z=13,ox=(84-w*z)/2,oy=(84-h*z)/2;
   return `<svg viewBox="0 0 84 84" class="poly ${cls}" aria-hidden="true">${n.map(([x,y])=>`<rect x="${ox+x*z}" y="${oy+y*z}" width="${z}" height="${z}"/>`).join('')}</svg>`}
-function genPoly(){const{c,m}=poly(),k=R(1,3),ok=dp(rotN(c,k)),ds=sh([0,1,2,3]).slice(0,3).map(j=>dp(rotN(m,j))),o=sh([ok,...ds]);
-  return{q:`<p>¿Cuál opción es la misma figura solo girada en el plano, sin voltearla como en un espejo?</p><div class="seq">${dp(c,'mod')}</div>`,o,a:o.indexOf(ok),pic:1,e:'La correcta es la misma figura girada. Las otras tres están volteadas (son su imagen en espejo) y ningún giro las hace coincidir. Truco: fíjate en hacia qué lado sale la pieza que sobresale.'}}
+function genPoly(){const{c,m}=poly(),k=R(1,3),ok=dp(rotN(c,k)),ds=sh([0,1,2,3]).slice(0,3).map(j=>dp(rotN(m,j))),o=sh([ok,...ds]),MW='Esta figura está volteada como en un espejo. Por más que la gires en el plano no coincide con el modelo: para que coincida habría que darle la vuelta, como a una hoja.';
+  return{q:`<p>¿Cuál opción es la misma figura solo girada en el plano, sin voltearla como en un espejo?</p><div class="seq">${dp(c,'mod')}</div>`,o,a:o.indexOf(ok),w:o.map(x=>x===ok?null:MW),pic:1,e:'La correcta es la misma figura girada. Las otras tres están volteadas (son su imagen en espejo) y ningún giro las hace coincidir. Truco: fíjate en hacia qué lado sale la pieza que sobresale.'}}
 function genCubes(){
   let h,t;for(;;){h=[[0,0,0],[0,0,0],[0,0,0]];h[0][0]=R(2,4);for(let i=0;i<3;i++)for(let j=0;j<3;j++){if(!i&&!j)continue;const mx=Math.min(i?h[i-1][j]:9,j?h[i][j-1]:9);h[i][j]=R(Math.max(0,mx-2),mx)}t=h.flat().reduce((a,b)=>a+b,0);if(t>=5&&t<=20)break}
   const cs=[];for(let x=0;x<3;x++)for(let y=0;y<3;y++)for(let z=0;z<h[x][y];z++)cs.push([x,y,z]);cs.sort((a,b)=>(a[0]+a[1]+a[2])-(b[0]+b[1]+b[2]));
@@ -233,7 +304,7 @@ function genCubes(){
   for(const[x,y,z]of cs)pl.push(poly4('a',[[x+1,y,z],[x+1,y+1,z],[x+1,y+1,z+1],[x+1,y,z+1]])+poly4('b',[[x,y+1,z],[x+1,y+1,z],[x+1,y+1,z+1],[x,y+1,z+1]])+poly4('t',[[x,y,z+1],[x+1,y,z+1],[x+1,y+1,z+1],[x,y+1,z+1]]));
   const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs)-4,y0=Math.min(...ys)-4,w=Math.max(...xs)-x0+4,hh=Math.max(...ys)-y0+4;
   const hs=h.flat().filter(Boolean);
-  return{q:`<p>¿Cuántos cubos hay en total? Todas las pilas están apoyadas en el piso y no hay huecos.</p><div class="seq"><svg class="cube" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${hh.toFixed(1)}" aria-hidden="true">${pl.join('')}</svg></div>`,...opts(String(t),nd(t,[t-1,t+1,t+2,t-2]).map(String)),e:`Cuenta pila por pila, mirando la cara de arriba de cada una y su altura: ${hs.join(' + ')} = ${t}.`};
+  return{q:`<p>¿Cuántos cubos hay en total? Todas las pilas están apoyadas en el piso y no hay huecos.</p><div class="seq"><svg class="cube" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${hh.toFixed(1)}" aria-hidden="true">${pl.join('')}</svg></div>`,...(()=>{const{s}=nd(t,[t-1,t+1,t+2,t-2]);return opts(String(t),s.map(String),s.map(v=>{const d=v-t;return d<0?`Te falta${d<-1?'n':''} ${-d} cubo${d<-1?'s':''}. Lo común es olvidar los cubos que quedan escondidos debajo de las pilas altas: cada pila llega hasta el piso.`:`Contaste ${d} cubo${d>1?'s':''} de más. Cuenta solo la cara de arriba de cada pila y multiplícala por su altura; las caras de los lados no son cubos nuevos.`}))})(),e:`Cuenta pila por pila, mirando la cara de arriba de cada una y su altura: ${hs.join(' + ')} = ${t}.`};
 }
 const genEsp=()=>R(0,1)?genPoly():genCubes();
 
@@ -243,26 +314,27 @@ function gears(){
   const rs=Array.from({length:n},()=>R(14,22));let x=8,g='';
   rs.forEach((r,i)=>{x+=i?rs[i-1]+r+2:r;g+=`<circle class="g" cx="${x}" cy="34" r="${r-2}"/><circle class="gi" cx="${x}" cy="34" r="${r-5}"/><text x="${x}" y="38" text-anchor="middle">${i+1}</text>`});
   const W=x+rs[n-1]+8,cap=s=>s[0].toUpperCase()+s.slice(1);const o=sh(['Horario','Antihorario','No puede girar','Depende del tamaño']);
-  return{q:`<p>El engranaje 1 gira en sentido ${d0}. ¿En qué sentido gira el engranaje ${n}?</p><div class="seq"><svg class="mech" viewBox="0 0 ${W} 68" aria-hidden="true">${g}</svg></div>`,o,a:o.indexOf(cap(last)),e:`Cada engranaje gira al revés del que lo mueve. Los de número impar giran igual que el 1 y los pares al contrario; el ${n} es ${n%2?'impar':'par'}, así que gira en sentido ${last}. El tamaño cambia la velocidad, no el sentido.`};
+  const GW={[cap(last==='horario'?'antihorario':'horario')]:`Ese es el sentido de los engranajes ${n%2?'pares':'impares'}. El ${n} es ${n%2?'impar':'par'}: cuenta los cambios de sentido de uno en uno desde el 1.`,'No puede girar':'Una fila de engranajes en línea siempre puede girar. Solo se trabarían si formaran un círculo cerrado con un número impar de engranajes.','Depende del tamaño':'El tamaño cambia la velocidad, no el sentido de giro.'};
+  return{w:o.map(x=>x===cap(last)?null:GW[x]),q:`<p>El engranaje 1 gira en sentido ${d0}. ¿En qué sentido gira el engranaje ${n}?</p><div class="seq"><svg class="mech" viewBox="0 0 ${W} 68" aria-hidden="true">${g}</svg></div>`,o,a:o.indexOf(cap(last)),e:`Cada engranaje gira al revés del que lo mueve. Los de número impar giran igual que el 1 y los pares al contrario; el ${n} es ${n%2?'impar':'par'}, así que gira en sentido ${last}. El tamaño cambia la velocidad, no el sentido.`};
 }
 function speed(){let tA,tB,rA;do{tA=P([12,15,20,24,30,36,40,48,60]);tB=P([12,15,20,24,30,36,40,48,60]);rA=P([30,40,45,60,80,90,100,120,150,180,200,240,300])}while(tA===tB||rA*tA%tB);const ans=rA*tA/tB;
-  return N(`El engranaje A tiene ${tA} dientes y gira a ${rA} rpm. Mueve al engranaje B, que tiene ${tB} dientes. ¿A cuántas rpm gira B?`,ans,[Math.round(rA*tB/tA),rA,ans+10],`Dientes por vueltas se conserva: ${tA} × ${rA} = ${tB} × x, así que x = ${ans} rpm. El de más dientes gira más lento.`)}
+  return N(`El engranaje A tiene ${tA} dientes y gira a ${rA} rpm. Mueve al engranaje B, que tiene ${tB} dientes. ¿A cuántas rpm gira B?`,ans,[[Math.round(rA*tB/tA),`Invertiste la proporción. El engranaje con más dientes gira más lento, no más rápido.`],[rA,`Esa es la velocidad de A. B tiene otro número de dientes, así que gira a otra velocidad.`],[ans+10,`Comprueba: ${tB} × ${ans+10} = ${tB*(ans+10)}, pero ${tA} × ${rA} = ${tA*rA}; no se igualan.`]],`Dientes por vueltas se conserva: ${tA} × ${rA} = ${tB} × x, así que x = ${ans} rpm. El de más dientes gira más lento.`)}
 function lever(){let W,d1,d2,F;do{W=P([20,30,40,60,80,100,120]);d1=P([0.5,1,1.5,2]);d2=P([1,2,3,4,5]);F=W*d1/d2}while(d2<=d1||!Number.isInteger(F*10));
   const px=20+d1/(d1+d2)*260;
   const svg=`<svg class="mech" viewBox="0 0 300 120" aria-hidden="true"><line class="ln" x1="20" y1="60" x2="280" y2="60"/><path class="fu" d="M${px} 62 L${px-12} 84 L${px+12} 84 Z"/><rect class="bx" x="14" y="30" width="34" height="28"/><text x="31" y="49" text-anchor="middle">${W} kg</text><path class="ln" d="M276 18 L276 54 M269 45 L276 55 L283 45"/><text x="262" y="16" text-anchor="end">F</text><text x="${(20+px)/2}" y="104" text-anchor="middle">${f(d1)} m</text><text x="${(px+280)/2}" y="104" text-anchor="middle">${f(d2)} m</text></svg>`;
-  return N(`<p>Una carga de ${W} kg está a ${f(d1)} m del punto de apoyo. ¿Qué fuerza, en kg, hay que hacer en el otro extremo, a ${f(d2)} m del apoyo, para equilibrarla?</p><div class="seq">${svg}</div>`,F,[W*d2/d1,W,F*2],`Los momentos se igualan: ${W} × ${f(d1)} = F × ${f(d2)}, así que F = ${f(F)} kg. Más brazo, menos fuerza.`)}
+  return N(`<p>Una carga de ${W} kg está a ${f(d1)} m del punto de apoyo. ¿Qué fuerza, en kg, hay que hacer en el otro extremo, a ${f(d2)} m del apoyo, para equilibrarla?</p><div class="seq">${svg}</div>`,F,[[W*d2/d1,`Invertiste las distancias. La fuerza se multiplica por su propio brazo: ${W} × ${f(d1)} = F × ${f(d2)}.`],[W,`Esa es la carga. Como la fuerza está más lejos del apoyo, se necesita menos de ${W} kg.`],[F*2,`Es el doble de lo necesario: F × ${f(d2)} tiene que dar ${f(W*d1)}, y ${f(F*2)} × ${f(d2)} da ${f(F*2*d2)}.`]],`Los momentos se igualan: ${W} × ${f(d1)} = F × ${f(d2)}, así que F = ${f(F)} kg. Más brazo, menos fuerza.`)}
 function pulley(){let W,k;do{W=P([60,80,120,180,240]);k=P([2,3,4,6])}while(W%k);const ans=W/k;
-  return N(`Un polipasto tiene ${k} tramos de cuerda que sostienen una carga de ${W} kg. Sin contar el roce ni el peso de las poleas, ¿qué fuerza hace falta para sostenerla?`,ans,[W,ans*2,W-ans],`La carga se reparte entre los ${k} tramos: ${W} ÷ ${k} = ${ans} kg.`)}
+  return N(`Un polipasto tiene ${k} tramos de cuerda que sostienen una carga de ${W} kg. Sin contar el roce ni el peso de las poleas, ¿qué fuerza hace falta para sostenerla?`,ans,[[W,`Esa es la carga completa. Con ${k} tramos de cuerda el peso se reparte y cada tramo sostiene menos.`],[ans*2,`Repartiste para ${k/2} tramos; son ${k}: ${W} ÷ ${k}.`],[W-ans,`Restaste en vez de dividir. La carga se reparte por igual entre los ${k} tramos.`]],`La carga se reparte entre los ${k} tramos: ${W} ÷ ${k} = ${ans} kg.`)}
 const genMec=()=>P([gears,gears,speed,lever,pulley,bankMec,bankMec,bankMec])();
 
 /* ATENCIÓN */
 const CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function cmp(){const s=Array.from({length:10},()=>P([...CH]));s.splice(5,0,'-');const s1=s.join('');const t=[...s];let i=-1;
   if(R(0,1)){do i=R(0,10);while(i===5);let c;do c=P([...CH]);while(c===t[i]);t[i]=c}const s2=t.join(''),same=i<0,o=['Iguales','Diferentes'];
-  return{q:`<p>¿Los dos códigos son iguales?</p><div class="code">${s1}<br>${s2}</div>`,o,a:same?0:1,e:same?'Son idénticos carácter por carácter.':`Cambia el carácter ${i+1}: ${s1[i]} por ${s2[i]}. Compara en bloques de 3 o 4 caracteres.`}}
+  return{w:same?[null,'Creíste ver un cambio, pero los dos códigos son idénticos carácter por carácter. Compara en bloques de 3 o 4 y no adivines.']:[`Se te pasó un cambio: el carácter ${i+1} es ${s1[i]} arriba y ${s2[i]} abajo.`,null],q:`<p>¿Los dos códigos son iguales?</p><div class="code">${s1}<br>${s2}</div>`,o,a:same?0:1,e:same?'Son idénticos carácter por carácter.':`Cambia el carácter ${i+1}: ${s1[i]} por ${s2[i]}. Compara en bloques de 3 o 4 caracteres.`}}
 function cnt(){const g=P([['b','d','p','q'],['6','9','8','0'],['E','F','P','R'],['m','n','u','w']]),tg=P(g),s=Array.from({length:30},()=>P(g)),n=s.filter(c=>c===tg).length;
   const show=s.map((c,i)=>c+((i+1)%5?'':' ')).join('');
-  return N(`<p>¿Cuántas veces aparece ${tg}?</p><div class="code">${show}</div>`,n,[n+1,n-1,n+2],`Aparece ${n} veces. Cuenta por bloques de 5 y suma.`)}
+  return N(`<p>¿Cuántas veces aparece ${tg}?</p><div class="code">${show}</div>`,n,[[n+1,`Contaste una de más: quizá tomaste alguna ${g.filter(c=>c!==tg).join(', ')} como si fuera ${tg}, o contaste una dos veces.`],[n-1,`Se te pasó una. Cuenta bloque por bloque y anota cada subtotal.`],[n+2,`Contaste dos de más: confundiste ${tg} con letras parecidas (${g.filter(c=>c!==tg).join(', ')}).`]],`Aparece ${n} veces. Cuenta por bloques de 5 y suma.`)}
 const genAte=()=>R(0,1)?cmp():cnt();
 
 const AREAS=[
@@ -316,11 +388,20 @@ function show(){
   const sk=document.getElementById('sk');if(sk)sk.onclick=()=>{S.ans[S.i]=-1;next()};
   document.getElementById('out').onclick=home;
 }
+const L4='ABCD';
+const lbl=(x,k)=>x.pic?`la opción ${L4[k]}`:`${L4[k]}, «${x.o[k]}»`;
+const fig=(x,k)=>x.pic?`<div class="seq" style="margin:6px 0">${x.o[k]}</div>`:'';
+function why(x,k){
+  const good=`<p class="okw"><b>La correcta es ${lbl(x,x.a)}.</b></p>${fig(x,x.a)}<p style="margin:0"><b>Por qué:</b> ${x.e}</p>`;
+  if(k===x.a)return `<h3>Correcto</h3><p style="margin:0">${x.e}</p>`;
+  if(k===undefined||k<0)return `<h3>No respondiste</h3>${good}`;
+  return `<h3>Incorrecto</h3><p class="badw"><b>Escogiste ${lbl(x,k)}.</b></p>${fig(x,k)}<p style="margin:0 0 12px"><b>Por qué está mal:</b> ${(x.w&&x.w[k])||'No cumple la regla de la pregunta.'}</p>${good}`;
+}
 function pick(k){
   const x=S.L[S.i];if(S.ans[S.i]!==undefined&&S.mode==='prac')return;S.ans[S.i]=k;
   if(S.mode==='sim'){next();return}
   el.querySelectorAll('.opt').forEach(b=>{const j=+b.dataset.k;b.disabled=true;if(j===x.a)b.classList.add('ok');else if(j===k)b.classList.add('bad')});
-  document.getElementById('ex').innerHTML=`<div class="exp"><h3>${k===x.a?'Correcto':'Incorrecto'}</h3><p style="margin:0">${x.e}</p></div>`;
+  document.getElementById('ex').innerHTML=`<div class="exp">${why(x,k)}</div>`;
   const nx=document.getElementById('nx');nx.hidden=false;nx.focus();
 }
 function next(){S.i++;S.i<S.L.length?show():end()}
@@ -335,7 +416,7 @@ function end(){
   el.innerHTML=`<div class="big">${p}%</div><h2 style="margin-top:10px">${ok} de ${n} correctas en ${mmss(Math.min(secs,S.lim||secs))}</h2>
   <div class="res">${Object.keys(by).map(id=>{const r=by[id],q=Math.round(r.ok/r.n*100);return `<div><span>${nm(id)}</span><div class="bar"><i style="width:${q}%"></i></div><span>${r.ok}/${r.n}</span></div>`}).join('')}</div>
   <div class="row"><button class="btn" id="again">${S.mode==='sim'?'Otro simulacro':'Otras 10'}</button><button class="btn sec" id="hm">Inicio</button></div>
-  ${S.mode==='sim'&&wrong.length?`<h2 style="margin-top:28px;font-size:22px">Lo que fallaste o saltaste</h2>${wrong.map(w=>`<div class="rev"><span class="tag">${nm(w.x.ar)}</span><div class="q" style="margin-top:10px">${w.x.q.startsWith('<')?w.x.q:`<p>${w.x.q}</p>`}</div><p style="margin:0">Respuesta correcta: ${'ABCD'[w.x.a]}${w.x.pic?'':`, ${w.x.o[w.x.a]}`}${w.k<0||w.k===undefined?' (no respondiste)':`. Marcaste ${'ABCD'[w.k]}`}.</p>${w.x.pic?`<div class="seq" style="margin-top:8px">${w.x.o[w.x.a]}</div>`:''}<p class="small" style="font-size:15px">${w.x.e}</p></div>`).join('')}`:''}`;
+  ${S.mode==='sim'&&wrong.length?`<h2 style="margin-top:28px;font-size:22px">Lo que fallaste o saltaste</h2>${wrong.map(w=>`<div class="rev"><span class="tag">${nm(w.x.ar)}</span><div class="q" style="margin-top:10px">${w.x.q.startsWith('<')?w.x.q:`<p>${w.x.q}</p>`}</div><div class="exp">${why(w.x,w.k)}</div></div>`).join('')}`:''}`;
   const ar=S.L[0].ar,m=S.mode;
   document.getElementById('again').onclick=()=>begin(m,ar);
   document.getElementById('hm').onclick=home;
