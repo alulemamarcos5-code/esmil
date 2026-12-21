@@ -61,7 +61,7 @@ async function sync(){
 }
 addEventListener('online',sync);addEventListener('message',e=>{if(e.data==='esmil-sync-now')sync();else if(typeof e.data==='string'&&e.data.startsWith('esmil-go:')){const p=e.data.slice(9);if(bs.some(b=>b.dataset.p===p))go(p)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setInterval(sync,60000);setTimeout(sync,3000);
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 }
 </script>
 </body>
