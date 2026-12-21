@@ -47,11 +47,12 @@ go(last);
 /* Cuando la primera sección termina de cargar, se cargan las demás por detrás. */
 frame(last).addEventListener('load',()=>setTimeout(()=>bs.forEach(b=>frame(b.dataset.p)),300),{once:true});
 /* Sincronización con Google Sheets: envía lo pendiente cuando hay internet */
+const SYNC_URL='https://script.google.com/macros/s/AKfycbx6oE7E_QnA2P5XdmYfnUtY7bCjp2jc2Bag5xbNf7ehiiStGinw2SyBffxv945MQHOP5w/exec';
 let busy=false;
 async function sync(){
   if(busy||!navigator.onLine)return;let o;try{o=JSON.parse(localStorage.getItem('esmil-sync')||'{}')}catch(e){return}
-  if(!o.url||!o.q||!o.q.length)return;busy=true;
-  try{const batch=o.q.slice(0,200),r=await fetch(o.url,{method:'POST',body:JSON.stringify({rows:batch})}),j=await r.json();
+  const url=o.url||SYNC_URL;if(!o.q||!o.q.length)return;busy=true;
+  try{const batch=o.q.slice(0,200),r=await fetch(url,{method:'POST',body:JSON.stringify({rows:batch})}),j=await r.json();
     if(j.ok){const sent=new Set(batch.map(x=>x.id));const n=JSON.parse(localStorage.getItem('esmil-sync')||'{}');n.q=(n.q||[]).filter(x=>!sent.has(x.id));n.last=new Date().toISOString();n.err='';localStorage.setItem('esmil-sync',JSON.stringify(n));busy=false;if(n.q.length)return sync()}
     else throw new Error(j.error||'error')}
   catch(e){try{const n=JSON.parse(localStorage.getItem('esmil-sync')||'{}');n.err=String(e.message||e).slice(0,120);localStorage.setItem('esmil-sync',JSON.stringify(n))}catch(_){}}

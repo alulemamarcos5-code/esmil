@@ -46,7 +46,7 @@ textarea{width:100%;min-height:90px;margin-top:10px;border-radius:10px;border:1.
 <main id="app"></main>
 <script>
 {
-const KA='aptitudes-v1',KB='losncp-quiz-v2',KE='entreno-esmil-v1',KS='esmil-sync',KEYS=[KA,KB,KE,KS];
+const KA='aptitudes-v1',KB='losncp-quiz-v2',KE='entreno-esmil-v1',KS='esmil-sync',SYNC_URL='https://script.google.com/macros/s/AKfycbx6oE7E_QnA2P5XdmYfnUtY7bCjp2jc2Bag5xbNf7ehiiStGinw2SyBffxv945MQHOP5w/exec',KEYS=[KA,KB,KE,KS];
 const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return{}}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AN={num:'Numérico',ver:'Verbal',abs:'Abstracto',esp:'Espacial',mec:'Mecánico',ate:'Atención',ort:'Ortografía'};
@@ -116,13 +116,13 @@ function render(msg){
 
   if(dl.length)h+=`<section class="card"><h2>Tu práctica por día</h2><div class="hist">${dl.map(k=>{const x=days[k];return `<div><span>${pc(x.ok,x.n)}%</span><i style="height:${Math.max(4,x.n/maxN*100)}%;background:${col(pc(x.ok,x.n))}"></i><span>${+k.slice(8)}/${+k.slice(5,7)}</span></div>`}).join('')}</div><p class="small">La altura es cuántas preguntas hiciste ese día; el color, qué tan bien te fue.</p></section>`;
 
-  const SY=get(KS),pend=(SY.q||[]).length;
+  const SY=get(KS),pend=(SY.q||[]).length;SY.url=SY.url||SYNC_URL;
   h+=`<section class="card"><h2>Sincronizar con Google Sheets</h2>
   <p class="small">Tus respuestas se guardan en el celular y, cuando hay internet, se envían solas a tu hoja «ESMIL - Mi progreso». Así Claude puede analizarlas y no se pierden si borras la app.</p>
   <p style="margin:8px 0 0">${SY.url?(pend?`<b>${pend}</b> respuesta${pend===1?'':'s'} por enviar${navigator.onLine?'':' (sin internet: se envían al volver la señal)'}.`:'Todo sincronizado ✓')+(SY.last?` <span class="n">Último envío: ${new Date(SY.last).toLocaleString('es-EC',{dateStyle:'short',timeStyle:'short'})}</span>`:''):`<b>Falta conectar.</b> ${pend?pend+' respuestas esperando. ':''}Pega abajo el enlace de tu hoja.`}</p>
   ${SY.err?`<p class="small" style="color:var(--acc)">Último intento falló: ${esc(SY.err)}</p>`:''}
   <label for="su" class="small" style="display:block;margin-top:10px">Enlace de sincronización</label>
-  <input id="su" value="${esc(SY.url||'')}" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:14px ui-monospace,monospace">
+  <input id="su" value="${esc(SY.url)}" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font:14px ui-monospace,monospace">
   <div class="btns"><button class="btn" id="ss">Guardar y sincronizar</button></div></section>`;
 
   h+=`<section class="card"><h2>Respaldo de tu avance</h2>
