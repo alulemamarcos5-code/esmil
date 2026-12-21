@@ -14,7 +14,9 @@
 <style>
 html,body{margin:0;height:100%;background:#0b1f4b;font-family:system-ui,sans-serif}
 body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
-#f{flex:1;width:100%;border:0;background:#eef1f7}
+#v{flex:1;position:relative;background:#eef1f7}
+#v iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#eef1f7;visibility:hidden}
+#v iframe.on{visibility:visible}
 nav{display:flex;background:#0b1f4b;padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{flex:1;min-height:58px;border:0;background:transparent;color:#9ba7c4;font:600 13px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -23,7 +25,7 @@ nav button:focus-visible{outline:3px solid #e0115f;outline-offset:-3px}
 </style>
 </head>
 <body>
-<iframe id="f" title="Contenido"></iframe>
+<div id="v"></div>
 <nav>
   <button data-p="entreno.html"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Entreno</button>
   <button data-p="aptitudes.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Aptitudes</button>
@@ -32,11 +34,15 @@ nav button:focus-visible{outline:3px solid #e0115f;outline-offset:-3px}
 </nav>
 <script>
 {
-const f=document.getElementById('f'),bs=[...document.querySelectorAll('nav button')];
+/* Cada sección se carga una sola vez y queda abierta: cambiar de pestaña es instantáneo y no se pierde lo que estabas haciendo. */
+const v=document.getElementById('v'),bs=[...document.querySelectorAll('nav button')],fr={};
+function frame(p){if(!fr[p]){const f=document.createElement('iframe');f.title=bs.find(b=>b.dataset.p===p).textContent.trim();f.src=p;v.appendChild(f);fr[p]=f}return fr[p]}
 let last='entreno.html';try{last=localStorage.getItem('esmil-tab')||last}catch(e){}
-function go(p){f.src=p;bs.forEach(b=>b.classList.toggle('on',b.dataset.p===p));try{localStorage.setItem('esmil-tab',p)}catch(e){}}
+function go(p){const f=frame(p);Object.values(fr).forEach(x=>x.classList.toggle('on',x===f));bs.forEach(b=>b.classList.toggle('on',b.dataset.p===p));try{localStorage.setItem('esmil-tab',p)}catch(e){}}
 bs.forEach(b=>b.onclick=()=>go(b.dataset.p));
 go(last);
+/* Cuando la primera sección termina de cargar, se cargan las demás por detrás. */
+frame(last).addEventListener('load',()=>setTimeout(()=>bs.forEach(b=>frame(b.dataset.p)),300),{once:true});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
